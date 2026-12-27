@@ -18,9 +18,10 @@ import data from './bibliography.json';
 export type BibRegister = 'symbolic' | 'astronomical' | 'empirical' | 'depth_psychology' | 'anthropology' | 'contemplative' | 'strategic' | 'synthesis';
 
 export interface BibEntry {
+  id?: string;
   ref: string;
   display: string;
-  authors: string | null;
+  authors: string | string[] | null;
   year: number | null;
   title: string | null;
   venue: string | null;
@@ -35,6 +36,8 @@ export interface BibEntry {
   lineage: string | null;
   application: string;
   keywords: string[];
+  link: string;
+  link_kind: string;
 }
 
 export interface Bibliography {
@@ -50,8 +53,17 @@ export interface Bibliography {
 
 const bib = data as unknown as Bibliography;
 
+/* The file of record holds authors as an array of "Surname, Forename" strings,
+ * which the server citation post-processor parses to build match patterns. The
+ * surfaces want one display string, so join on read rather than storing the
+ * weaker form in the file. */
+function authorText(a: string | string[] | null | undefined): string {
+  if (Array.isArray(a)) return a.join('; ');
+  return a || '';
+}
+
 const byRef: Map<string, BibEntry> = new Map();
-for (const e of bib.entries) byRef.set(e.ref, e);
+for (const e of bib.entries) byRef.set(e.ref || (e.id as string), e);
 
 /** The curated set version, for display and for cache keys. */
 export function bibliographyVersion(): string { return bib.version; }
@@ -99,6 +111,8 @@ export interface ReadingCitation {
   lineage: string;
   register: string;
   counterweight: boolean;
+  link: string;
+  linkKind: string;
 }
 
 function toReadingCitation(e: BibEntry): ReadingCitation {
@@ -106,7 +120,7 @@ function toReadingCitation(e: BibEntry): ReadingCitation {
   return {
     ref: e.ref,
     display: e.display,
-    authors: e.authors || '',
+    authors: authorText(e.authors),
     year: e.year ? String(e.year) : '',
     title: e.title || '',
     journal: isBook ? '' : (e.venue || ''),
@@ -117,6 +131,8 @@ function toReadingCitation(e: BibEntry): ReadingCitation {
     lineage: e.lineage || '',
     register: e.register || '',
     counterweight: e.counterweight,
+    link: e.link || '',
+    linkKind: e.link_kind || '',
   };
 }
 
