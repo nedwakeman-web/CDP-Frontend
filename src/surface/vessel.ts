@@ -31,6 +31,7 @@ import type { Coordinate } from '../coordinates-core';
 import { NUM_DATA } from '../data/numerology-content';
 import { SEAL_ARCH } from '../data/reading-content';
 import { analyseRecord, streakOf } from '../data/patterns';
+import { detectSafetySignal, reportSafetySignal, supportCopy } from '../data/safety';
 import { isSupabaseConfigured, currentUserId, signInWithGoogle, signInWithMagicLink, signOut } from '../data/supabase';
 import { cdpUserKeyParts } from '../data/userKey';
 import { buildProseSVG, artefactControls } from './artefact';
@@ -168,6 +169,12 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .gv-btn.on[data-voice="tradition"] { background:var(--gold); border-color:var(--gold); color:var(--navy); }
 .cdp-surface .gv-btn.on[data-voice="science"] { background:var(--teal); border-color:var(--teal); color:var(--navy); }
 .cdp-surface .gv-btn.on[data-voice="everyday"] { background:var(--text-muted); border-color:var(--text-muted); color:var(--navy); }
+.cdp-surface .support-note { margin:14px 0 4px; padding:14px 16px; border:1px solid var(--gold-line, rgba(201,160,80,.28)); border-radius:4px; background:rgba(201,160,80,.05); }
+.cdp-surface .support-lead { font-family:'EB Garamond', Georgia, serif; font-size:15px; line-height:1.6; color:var(--text-light,#F0E6CC); margin-bottom:10px; }
+.cdp-surface .support-row { display:flex; gap:10px; font-family:Georgia, serif; font-size:13px; color:var(--text-dim,#D4C8AE); margin:3px 0; }
+.cdp-surface .support-where { flex:0 0 108px; font-family:Cinzel, Georgia, serif; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold,#C9A050); padding-top:2px; }
+.cdp-surface .support-dismiss { margin-top:10px; background:none; border:none; cursor:pointer; font-family:Cinzel, Georgia, serif; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-faint,#9E9282); padding:0; }
+.cdp-surface .support-dismiss:hover { color:var(--gold,#C9A050); }
 .cdp-surface .pill:focus { outline:none; }
 .cdp-surface .pill:focus-visible { outline:1px solid var(--gold,#C9A050); outline-offset:4px; border-radius:999px; }
 .cdp-surface .glance-body { position:relative; padding:16px 0 6px; display:flex; align-items:center; gap:20px; }
@@ -2646,7 +2653,39 @@ export async function mountVessel(options: VesselOptions): Promise<void> {
     const files = attachZone.toWire();
     input.value = '';
     attachZone.clear();
+    // Safety signal. Checked before composing, never blocking it. If a high
+    // confidence pattern matches, support is offered once, quietly, and the
+    // reading composes exactly as it would have. The user writes what they
+    // write; CDP does not decide for them.
+    try {
+      const signal = detectSafetySignal(t);
+      if (signal) {
+        reportSafetySignal(signal, 'composer', 'unknown', t.length);
+        showSupportLine(input);
+      }
+    } catch (_e) { /* a failure here must never affect the reading */ }
     void compose(t, files);
+  }
+
+  // Offered once per session. Repeating it would turn care into nagging.
+  let supportShown = false;
+  function showSupportLine(near: HTMLElement): void {
+    if (supportShown) return;
+    supportShown = true;
+    const copy = supportCopy();
+    const box = el('div', { class: 'support-note', role: 'note' });
+    box.appendChild(el('div', { class: 'support-lead' }, copy.lead));
+    for (const r of copy.resources) {
+      const row = el('div', { class: 'support-row' });
+      row.appendChild(el('span', { class: 'support-where' }, r.where));
+      row.appendChild(el('span', { class: 'support-what' }, r.what));
+      box.appendChild(row);
+    }
+    const dismiss = el('button', { type: 'button', class: 'support-dismiss' }, 'Close');
+    dismiss.addEventListener('click', () => { if (box.parentNode) box.parentNode.removeChild(box); });
+    box.appendChild(dismiss);
+    const host = near.parentNode as HTMLElement | null;
+    if (host && host.parentNode) host.parentNode.insertBefore(box, host.nextSibling);
   }
 
   continueBtn.addEventListener('click', () => { sendAsk(); });

@@ -153,12 +153,59 @@ function biorhythmsToday(birthDate: string): Array<{ label: string; pct: number 
 
 interface PickPerson { id: string; name: string; birthDate?: string; relationship?: string; context?: string; roles?: string; projects?: string; currentIntentions?: string; keyPeople?: string; }
 interface PersonPayload { name: string; birthYear?: number; birthMonth?: number; birthDay?: number; relationship?: string; context?: string; roles?: string; projects?: string; currentIntentions?: string; keyPeople?: string; }
+/**
+ * Accepts the birth date shapes that have been written to storage over the
+ * life of the app, and returns numbers or null. Deliberately conservative:
+ * an ambiguous value is rejected rather than guessed, because a wrong birth
+ * date is worse than an absent one.
+ */
+function parseBirthDate(v?: string): { year: number; month: number; day: number } | null {
+  if (!v) return null;
+  const t = String(v).trim();
+  // ISO, with or without a time component: 1979-10-02, 1979-10-02T00:00:00.000Z
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/.exec(t);
+  if (!m) {
+    // Slash or dot separated ISO order: 1979/10/02, 1979.10.02
+    m = /^(\d{4})[/.](\d{1,2})[/.](\d{1,2})$/.exec(t);
+  }
+  if (m) {
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    return valid(y, mo, d) ? { year: y, month: mo, day: d } : null;
+  }
+  // Day first with a four digit year: 02/10/1979, 2-10-1979, 02.10.1979.
+  // Only accepted when the first field cannot be a month, so 02/10/1979 is
+  // rejected as ambiguous rather than read as either order.
+  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t);
+  if (m) {
+    const a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
+    if (a > 12 && b <= 12 && valid(y, b, a)) return { year: y, month: b, day: a };
+    return null;
+  }
+  return null;
+}
+
+function valid(y: number, mo: number, d: number): boolean {
+  if (!(y >= 1900 && y <= 2100)) return false;
+  if (!(mo >= 1 && mo <= 12)) return false;
+  if (!(d >= 1 && d <= 31)) return false;
+  const probe = new Date(Date.UTC(y, mo - 1, d));
+  return probe.getUTCFullYear() === y && probe.getUTCMonth() === mo - 1 && probe.getUTCDate() === d;
+}
+
 function toPayload(p: PickPerson): PersonPayload {
   const out: PersonPayload = { name: p.name };
-  if (p.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(p.birthDate)) {
-    out.birthYear = Number(p.birthDate.slice(0, 4));
-    out.birthMonth = Number(p.birthDate.slice(5, 7));
-    out.birthDay = Number(p.birthDate.slice(8, 10));
+  // Parse leniently, emit strictly. The anchored regex that used to guard
+  // this accepted only a bare YYYY-MM-DD, so a record saved by an earlier
+  // editor, or carrying a time component, silently produced no birth date
+  // at all. The profiles screen parses the same value leniently, so the
+  // person's details showed on screen while the reading was told it had
+  // none. Accept the shapes that have actually been written, and still send
+  // only numbers.
+  const parsed = parseBirthDate(p.birthDate);
+  if (parsed) {
+    out.birthYear = parsed.year;
+    out.birthMonth = parsed.month;
+    out.birthDay = parsed.day;
   }
   // Deep fields, sent so the synthesis can speak to who each person actually is,
   // not only their coordinates. The server prompt weaves these into the prose.
@@ -832,6 +879,17 @@ export function openCompatibility(o: OpenCompatibilityOptions): CompatibilityHan
     const pb = people[Number(b.select.value)];
     if (pa.id === pb.id) { status.textContent = 'Choose two different people to compare.'; return; }
     if (!pa.birthDate || !pb.birthDate) { status.textContent = 'Both people need a birth date saved.'; return; }
+    // A date that is stored but unparseable used to pass this guard and then
+    // silently produce no payload, so the reading composed without it and said
+    // the birth details were missing while the profile screen still showed
+    // them. Name the person instead, so the fix is obvious.
+    const unreadable = [pa, pb].filter((p) => !parseBirthDate(p.birthDate));
+    if (unreadable.length) {
+      status.textContent = unreadable.map((p) => p.name).join(' and ') +
+        (unreadable.length > 1 ? ' have' : ' has') +
+        ' a birth date this cannot read. Open Profiles and set it again from the day, month and year pickers.';
+      return;
+    }
     clear(content);
     shareInserted = false;
     // Zone one renders immediately, so the surface is never blank while the engine composes.
