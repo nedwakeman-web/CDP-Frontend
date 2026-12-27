@@ -168,10 +168,10 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .gv-btn.on[data-voice="tradition"] { background:var(--gold); border-color:var(--gold); color:var(--navy); }
 .cdp-surface .gv-btn.on[data-voice="science"] { background:var(--teal); border-color:var(--teal); color:var(--navy); }
 .cdp-surface .gv-btn.on[data-voice="everyday"] { background:var(--text-muted); border-color:var(--text-muted); color:var(--navy); }
-.cdp-surface .glance-body { position:relative; padding:16px 0 6px; }
-.cdp-surface .glance-compass { width:100%; }
+.cdp-surface .glance-body { position:relative; padding:16px 0 6px; display:flex; align-items:center; gap:20px; }
+.cdp-surface .glance-compass { flex:0 0 52%; min-width:0; }
 .cdp-surface .glance-compass img, .cdp-surface .glance-compass svg { width:100%; height:auto; display:block; border-radius:3px; }
-.cdp-surface .glance-cards { position:absolute; top:50%; right:9%; transform:translateY(-50%); width:35%; display:flex; flex-direction:column; gap:9px; }
+.cdp-surface .glance-cards { position:static; transform:none; flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:9px; }
 .cdp-surface .gcard { display:flex; align-items:flex-start; gap:11px; width:100%; text-align:left; background:var(--raised); border:1px solid var(--gold-line); border-radius:5px; padding:11px 13px; cursor:pointer; transition:border-color .2s, background .2s; }
 .cdp-surface .gcard:hover { border-color:var(--gold); background:var(--raised2); }
 .cdp-surface .gcard-ic { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; line-height:1; color:var(--gold); flex-shrink:0; }
