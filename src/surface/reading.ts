@@ -460,7 +460,13 @@ function ensureStyle(): void {
 .cdp-surface .rdg-cite:hover { color:var(--gold-soft, #E8C878); border-color:var(--gold, #C9A050); }
 .cdp-surface .rdg-cite-detail { font-family:Georgia, serif; font-size:11px; line-height:1.6; color:var(--text-dim, #D4C8AE); margin:0 16px 14px; padding:9px 12px; border:1px solid var(--gold-line, #3A3320); border-radius:3px; background:rgba(0,0,0,.14); display:none; }
 .cdp-surface .rdg-cite-detail.open { display:block; }
-.cdp-surface .rdg-cite-detail .rdg-cite-title { color:var(--text-light, #F0E6CC); }
+.cdp-surface .rdg-cite-detail .rdg-cite-title { color:var(--text-light, #F0E6CC); font-size:12px; margin-top:3px; }
+.cdp-surface .rdg-cite-authors { color:var(--text-muted, #D4C8AE); }
+.cdp-surface .rdg-cite-venue { color:var(--text-dim, #D4C8AE); font-size:11px; margin-top:2px; }
+.cdp-surface .rdg-cite-link { display:inline-block; margin-top:8px; font-family:Cinzel, Georgia, serif; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold, #C9A050); border:1px solid var(--gold, #C9A050); border-radius:3px; padding:5px 10px; text-decoration:none; }
+.cdp-surface .rdg-cite-link:hover { background:rgba(201,160,80,.12); color:var(--gold-soft, #E8C878); }
+.cdp-surface .rdg-cite-link.search { color:var(--text-muted, #D4C8AE); border-color:var(--gold-line, #3A3320); border-style:dashed; }
+.cdp-surface .rdg-cite-note { color:var(--text-muted, #D4C8AE); font-size:10px; margin-top:5px; }
 .cdp-surface .rdg-sources { margin:22px 0 0; }
 .cdp-surface .rdg-sources-toggle { background:none; border:none; cursor:pointer; font-family:Cinzel, Georgia, serif; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--text-dim, #D4C8AE); padding:6px 0; display:flex; align-items:center; gap:8px; }
 .cdp-surface .rdg-sources-toggle:hover { color:var(--gold-soft, #E8C878); }
@@ -1249,7 +1255,7 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
   interface NormCite {
     ref: string; display: string; authors: string; year: string; title: string;
     journal: string; publisher: string; doi: string; lineage: string;
-    register: string; counterweight: boolean;
+    register: string; counterweight: boolean; link: string; linkKind: string;
   }
   const REGISTER_LABEL: Record<string, string> = {
     symbolic: 'symbolic', astronomical: 'astronomical', empirical: 'empirical',
@@ -1274,6 +1280,8 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       lineage: String(c.lineage || '').trim(),
       register: String(c.register || '').trim(),
       counterweight: c.counterweight === true,
+      link: String(c.link || '').trim(),
+      linkKind: String(c.link_kind || c.linkKind || '').trim(),
     };
   }
   function curatedFor(claimTag?: string): NormCite[] {
@@ -1282,6 +1290,7 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       ref: e.ref, display: e.display, authors: e.authors, year: e.year, title: e.title,
       journal: e.journal, publisher: e.publisher, doi: e.doi, lineage: e.lineage,
       register: e.register, counterweight: e.counterweight,
+      link: e.link, linkKind: e.linkKind,
     }));
   }
   function uniqueSorted(parts: NormCite[][]): NormCite[] {
@@ -1324,15 +1333,43 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       if (openRefHolder.ref === c.ref && detail.classList.contains('open')) { detail.classList.remove('open'); openRefHolder.ref = ''; return; }
       openRefHolder.ref = c.ref;
       clear(detail);
-      // Show only enough to confirm the source is real: author, year, register.
-      // Full bibliographic detail (title, DOI, publisher, lineage) stays in the
-      // CDP bibliography and is not surfaced in the reading output.
+      // The full reference, and a way to reach it. A bibliography a reader
+      // cannot follow is a claim of rigour rather than the practice of it, so
+      // the citation carries its title, where it was published, and a link.
+      // The link never overstates what is known: a registered identifier
+      // resolves directly, and an entry with no held identifier offers a
+      // search of a recognised index, labelled as a search.
       const tags = el('div', { class: 'rdg-cite-tags' });
       const reg = REGISTER_LABEL[c.register] || c.register;
       if (reg) tags.appendChild(el('span', { class: 'rdg-cite-tag' }, reg));
       if (c.counterweight) tags.appendChild(el('span', { class: 'rdg-cite-tag counter' }, 'sceptical counterweight'));
       if (tags.firstChild) detail.appendChild(tags);
-      if (c.authors || c.year) detail.appendChild(el('div', {}, [c.authors, c.year].filter(Boolean).join(', ')));
+
+      if (c.authors || c.year) {
+        detail.appendChild(el('div', { class: 'rdg-cite-authors' }, [c.authors, c.year].filter(Boolean).join(', ')));
+      }
+      if (c.title) detail.appendChild(el('div', { class: 'rdg-cite-title' }, c.title));
+      const where = c.journal || c.publisher;
+      if (where) detail.appendChild(el('div', { class: 'rdg-cite-venue' }, where));
+      if (c.doi) detail.appendChild(el('div', { class: 'rdg-cite-venue' }, 'doi ' + c.doi));
+
+      if (c.link) {
+        const isSearch = c.linkKind === 'scholar_search' || c.linkKind === 'worldcat_search';
+        const label = c.linkKind === 'doi' ? 'Open the paper'
+          : c.linkKind === 'worldcat_isbn' ? 'Find this book in a library'
+          : c.linkKind === 'url' ? 'Open the source'
+          : c.linkKind === 'worldcat_search' ? 'Search library catalogues'
+          : 'Search the scholarly index';
+        const a = el('a', {
+          class: 'rdg-cite-link' + (isSearch ? ' search' : ''),
+          href: c.link, target: '_blank', rel: 'noopener noreferrer',
+        }, label);
+        detail.appendChild(a);
+        if (isSearch) {
+          detail.appendChild(el('div', { class: 'rdg-cite-note' },
+            'No registered identifier is held for this entry, so this is a search rather than a direct link.'));
+        }
+      }
       detail.classList.add('open');
     });
     return chip;
@@ -1347,8 +1384,17 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
     const visible = cites.slice(0, MAX_VISIBLE_CITES);
     const hidden = cites.slice(MAX_VISIBLE_CITES);
     for (const c of visible) row.appendChild(makeChip(c, detail, openRefHolder));
-    // Hard cap: the overflow is intentionally not offered in the reading output.
-    // The full bibliography lives in the CDP platform, not in user-visible readings.
+    // The overflow is offered rather than withheld. A reader who wants the rest
+    // of the evidence for a claim should be able to see all of it.
+    if (hidden.length > 0) {
+      const more = el('button', { type: 'button', class: 'rdg-cites-more' },
+        'and ' + String(hidden.length) + ' more');
+      more.addEventListener('click', () => {
+        if (more.parentNode) more.parentNode.removeChild(more);
+        for (const c of hidden) row.appendChild(makeChip(c, detail, openRefHolder));
+      });
+      row.appendChild(more);
+    }
     if (!row.firstChild) return null;
     wrap.appendChild(row);
     wrap.appendChild(detail);
