@@ -1332,7 +1332,7 @@ export async function mountVessel(options: VesselOptions): Promise<void> {
     ['My year in review', yearBody()],
     ['Seasonal maps', seasonBody()],
     ['This is working', workingBody()],
-    ['May calendar', calBody()]
+    [MONTHS[new Date(dateStr + 'T00:00:00Z').getUTCMonth()] + ' calendar', calBody()]
   ];
 
   function buildDrawer(side: 'left' | 'right', title: string, spec: Array<[string, HTMLElement]>): { drawer: HTMLElement; list: HTMLElement } {

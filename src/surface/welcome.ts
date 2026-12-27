@@ -1,11 +1,14 @@
 /*
  * CDP Vessel, surface layer: the returning welcome.
  *
- * Shown once, to someone who has read here before, the first time they meet the
- * new home. It names what changed in a sentence and offers the tour, then steps
- * out of the way. A brand new visitor does not see it; the calm home greets them
- * with nothing to dismiss. Taking the tour and settling in both mark it seen, so
- * it never returns.
+ * Shown once, in one of two registers. Someone who has read here before meets a
+ * note about what changed. Someone arriving for the first time meets a short
+ * orientation: what this is, and the one thing to do first. Both offer the tour
+ * and both step out of the way. Taking the tour and dismissing each mark it seen,
+ * so it never returns.
+ *
+ * The first-visit branch exists because the home gives a newcomer no indication
+ * of what the plates do, that the moon opens anything, or where to begin.
  *
  * House style holds: no em dashes, no en dashes, no exclamation marks.
  */
@@ -50,15 +53,20 @@ function markSeen(): void {
 
 /** Returns the welcome banner, or null when it should not show. */
 export function mountWelcome(o: WelcomeOptions): HTMLElement | null {
-  if (!o.hasHistory) return null;
   let seen = false;
   try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch (_e) { seen = false; }
   if (seen) return null;
 
   ensureStyle();
   const banner = el('div', { class: 'wc-banner', role: 'status' });
-  banner.appendChild(el('div', { class: 'wc-h' }, 'Welcome back'));
-  banner.appendChild(el('div', { class: 'wc-p' }, 'This is the new home for your daily reading, steadier and clearer than before. The same sky, a refined instrument. A short tour shows what has moved and where things now live.'));
+
+  if (o.hasHistory) {
+    banner.appendChild(el('div', { class: 'wc-h' }, 'Welcome back'));
+    banner.appendChild(el('div', { class: 'wc-p' }, 'This is the new home for your daily reading, steadier and clearer than before. The same sky, a refined instrument. A short tour shows what has moved and where things now live.'));
+  } else {
+    banner.appendChild(el('div', { class: 'wc-h' }, 'First time here'));
+    banner.appendChild(el('div', { class: 'wc-p' }, 'This reads the day and gives it back in plain language, with the older traditions and the current science both shown and the source behind each one. Two places to begin. Write a line below about whatever is on your mind, or tap the moon above for the shape of today in four coordinates.'));
+  }
 
   const actions = el('div', { class: 'wc-actions' });
 
@@ -68,7 +76,7 @@ export function mountWelcome(o: WelcomeOptions): HTMLElement | null {
   tourBtn.addEventListener('click', () => { markSeen(); close(); o.onTour(); });
   actions.appendChild(tourBtn);
 
-  const settleBtn = el('button', { type: 'button', class: 'wc-btn wc-dismiss' }, 'Settle in');
+  const settleBtn = el('button', { type: 'button', class: 'wc-btn wc-dismiss' }, o.hasHistory ? 'Settle in' : 'Start here');
   settleBtn.addEventListener('click', () => { markSeen(); close(); });
   actions.appendChild(settleBtn);
 
