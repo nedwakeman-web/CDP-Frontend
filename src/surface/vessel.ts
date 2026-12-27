@@ -168,6 +168,8 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .gv-btn.on[data-voice="tradition"] { background:var(--gold); border-color:var(--gold); color:var(--navy); }
 .cdp-surface .gv-btn.on[data-voice="science"] { background:var(--teal); border-color:var(--teal); color:var(--navy); }
 .cdp-surface .gv-btn.on[data-voice="everyday"] { background:var(--text-muted); border-color:var(--text-muted); color:var(--navy); }
+.cdp-surface .pill:focus { outline:none; }
+.cdp-surface .pill:focus-visible { outline:1px solid var(--gold,#C9A050); outline-offset:4px; border-radius:999px; }
 .cdp-surface .glance-body { position:relative; padding:16px 0 6px; display:flex; align-items:center; gap:20px; }
 .cdp-surface .glance-compass { flex:0 0 52%; min-width:0; }
 .cdp-surface .glance-compass img, .cdp-surface .glance-compass svg { width:100%; height:auto; display:block; border-radius:3px; }
@@ -2116,7 +2118,7 @@ export async function mountVessel(options: VesselOptions): Promise<void> {
   const secCom = mkSection('Community');
 
   const rowBeta = mkRow(ICON_JOIN, 'Join the Beta cohort', 'Shape what gets built');
-  rowBeta.addEventListener('click', () => { window.location.href = '/apply.html'; });
+  rowBeta.addEventListener('click', () => { window.location.href = '/#apply'; });
   secCom.appendChild(rowBeta);
 
   const rowFeedback = mkRow(ICON_CHAT, 'Feedback', 'Tell us what landed');

@@ -420,7 +420,7 @@ export function openAbout(o: OpenAboutOptions): AboutHandle {
   // CTA: open reading
   if (o.onEnterReading) {
     const cta = el('button', { type: 'button', class: 'ab2-cta' }, 'Open today\u2019s reading');
-    cta.addEventListener('click', () => { if (o.onEnterReading) o.onEnterReading(); });
+    cta.addEventListener('click', () => { close(); if (o.onEnterReading) o.onEnterReading(); });
     wrap.appendChild(cta);
     wrap.appendChild(el('div', { class: 'ab2-cta-note' }, 'where the two telescopes meet on one screen'));
   }
