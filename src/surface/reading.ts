@@ -1778,7 +1778,7 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       ? 'One part of this reading did not arrive. The day above is complete. '
       : missing.length + ' parts of this reading did not arrive. The day above is complete. '));
     const btn = el('button', { class: 'rdg-ask', type: 'button' }, 'Compose the missing parts again');
-    btn.addEventListener('click', () => { btn.disabled = true; setStatus('Composing the missing parts again.'); void run(); });
+    btn.addEventListener('click', () => { (btn as HTMLButtonElement).disabled = true; setStatus('Composing the missing parts again.'); void run(); });
     box.appendChild(btn);
     aiZone.appendChild(box);
   }

@@ -80,6 +80,12 @@ function isMaster(n: number): boolean { return MASTERS.has(n); }
 function digitSum(n: number): number { return String(n).split('').reduce((s, d) => s + Number(d), 0); }
 function numName(n: number): string { const d = NUM_DATA[n]; return d ? d.n : ''; }
 
+/** Life Path number for a stored ISO birth date, 0 when absent. Used by the reading. */
+export function lifePathFor(birthDate: string | null | undefined): number {
+  if (!birthDate) return 0;
+  return lifePath(birthDate).value;
+}
+
 function lifePath(birthDate: string): { value: number; master: boolean } {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
   if (!m) return { value: 0, master: false };
