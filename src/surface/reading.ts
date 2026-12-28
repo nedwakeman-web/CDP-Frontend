@@ -30,6 +30,7 @@
 
 import type { Lens, VesselSignal } from '../data/model';
 import { artefactControlsFromNode } from './artefact';
+import { lifePathFor } from './compatibility';
 import { NUM_DATA } from '../data/numerology-content';
 import { NUM_TIME, NUM_NEURO, SEAL_ARCH } from '../data/reading-content';
 import { cdpUserKeyParts } from '../data/userKey';
@@ -46,7 +47,35 @@ export interface ReadingProfile {
   birthDate?: string;
   birthTime?: string;
   birthPlace?: string;
+  /** IANA zone of the birth place, when it was chosen from the list. */
+  birthTimezone?: string;
   name?: string;
+  /** The life context held on the profile, so the reading can speak to a life. */
+  location?: string;
+  context?: string;
+  roles?: string;
+  projects?: string;
+  currentIntentions?: string;
+  keyPeople?: string;
+}
+
+/**
+ * The reading's view of a stored profile: every field a reading may use, named
+ * one by one. Three places start a reading (the app at boot, the home surface,
+ * and a reading opened for someone), and each had its own copy of this mapping
+ * with the birth details and a name only. Naming the fields here also keeps
+ * anything device only, such as cycle dates, from travelling with a reading.
+ */
+export function readingProfileFrom(p: {
+  birthDate?: string; birthTime?: string; birthPlace?: string; birthTimezone?: string; name?: string;
+  location?: string; context?: string; roles?: string; projects?: string; currentIntentions?: string; keyPeople?: string;
+} | null | undefined): ReadingProfile | null {
+  if (!p) return null;
+  return {
+    birthDate: p.birthDate, birthTime: p.birthTime, birthPlace: p.birthPlace, birthTimezone: p.birthTimezone,
+    name: p.name, location: p.location, context: p.context, roles: p.roles, projects: p.projects,
+    currentIntentions: p.currentIntentions, keyPeople: p.keyPeople,
+  };
 }
 
 export interface OpenReadingOptions {
@@ -127,9 +156,9 @@ function paragraphs(text: string): string[] {
     .replace(/\*([^*]+)\*/g, '$1')                // *italic* -> plain
     .replace(/^#{1,6}\s+/gm, '')                  // ## headings -> plain
     .replace(/^---+$/gm, '')                        // --- separators -> removed
-    .replace(/\u2014/g, ', ')                      // em dash -> comma-space
-    .replace(/\u2013/g, ', ')                      // en dash -> comma-space
-    .replace(/ - /g, ', ');                         // spaced hyphen -> comma-space
+    .replace(/[ \t]*[\u2014\u2013][ \t]*/g, ', ')   // a dash becomes a comma, taking the space before it
+    .replace(/ - /g, ', ')                          // spaced hyphen -> comma-space
+    .replace(/[ \t]+,/g, ',');                      // never a space before a comma
   const trimmed = raw.trim();
   if (!trimmed) return [];
   if (/\n{2,}/.test(trimmed)) {
@@ -432,7 +461,7 @@ function ensureStyle(): void {
 .cdp-surface .rdg-body { padding:0 16px 16px; display:none; }
 .cdp-surface .rdg-card.rdg-lead .rdg-body { padding:0; }
 .cdp-surface .rdg-card.open .rdg-body { display:block; }
-.cdp-surface .rdg-p { font-family:Georgia, serif; font-size:15px; line-height:1.7; color:var(--text-light); margin:0 0 12px; }
+.cdp-surface .rdg-p { font-family:'EB Garamond', Georgia, serif; font-size:17px; line-height:1.65; color:var(--text-light); margin:0 0 12px; }
 .cdp-surface .rdg-p:last-child { margin-bottom:0; }
 .cdp-surface .rdg-card.rdg-lead .rdg-body .rdg-p { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:18px; line-height:1.6; color:var(--gold-soft); }
 .cdp-surface .rdg-closing { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:17px; line-height:1.55; color:var(--gold-soft); margin:22px 2px 0; text-align:center; }
@@ -548,9 +577,23 @@ async function startJob(
   base: string, tier: string, dateStr: string,
   prof: ReadingProfile | null, lens: Lens, userId: string | null,
 ): Promise<string> {
-  const profile = prof
+  const profile: Record<string, unknown> = prof
     ? { dob: prof.birthDate || null, birthTime: prof.birthTime || null, birthPlace: prof.birthPlace || null, name: prof.name || null, readingLang: lens }
     : { readingLang: lens };
+  // The life context held on the profile, and the zone of the birth place.
+  // None of it was sent, so a reading had the birth details and a name and
+  // nothing of the person's roles, projects, intentions or people.
+  if (prof) {
+    const extra: Array<[string, string | undefined]> = [
+      ['birthTimezone', prof.birthTimezone], ['location', prof.location], ['context', prof.context],
+      ['roles', prof.roles], ['projects', prof.projects],
+      ['currentIntentions', prof.currentIntentions], ['keyPeople', prof.keyPeople],
+    ];
+    for (const pair of extra) {
+      const v = pair[1];
+      if (typeof v === 'string' && v.trim()) profile[pair[0]] = v.trim();
+    }
+  }
   /* Resolve the continuity key so a reading persists per person, anonymous or
      signed in: the signed in id goes in the body, the anon device id in the
      header, matching the server v19_userKey contract. An explicit userId passed
@@ -571,7 +614,13 @@ async function startJob(
   return data.jobId;
 }
 
-function readingKey(base: string, tier: string, date: string): string { return base + '|' + tier + '|' + date; }
+// The key names the person as well as the day and depth. Without the person,
+// the reading warmed for the reader when the app opened was handed to the
+// first reading opened that day, whoever it was for.
+function readingKey(base: string, tier: string, date: string, who: ReadingProfile | null): string {
+  const person = who ? [who.name || '', who.birthDate || '', who.birthTime || ''].join('~') : 'no-profile';
+  return base + '|' + tier + '|' + date + '|' + person;
+}
 
 let prewarmCache: { key: string; jobId: Promise<string> } | null = null;
 
@@ -595,15 +644,24 @@ export function prewarmReading(po: PrewarmOptions): void {
     const base = (po.base || '').replace(/\/+$/, '');
     const tier = po.tier || getTier();
     const date = po.date || new Date().toISOString().slice(0, 10);
-    const key = readingKey(base, tier, date);
+    const who = po.getProfile();
+    const key = readingKey(base, tier, date, who);
     if (prewarmCache && prewarmCache.key === key) return;
-    const jobId = startJob(base, tier, date, po.getProfile(), po.getLens(), po.userId || null);
+    const jobId = startJob(base, tier, date, who, po.getLens(), po.userId || null);
     jobId.catch(() => { /* allow openReading to retry from scratch */ });
     prewarmCache = { key, jobId };
   } catch (_e) {
     // pre start is best effort and silent
   }
 }
+
+/**
+ * Discard a prewarmed job. The reading is started the moment the app mounts,
+ * which is before the person has written anything, so a line written after
+ * that could never reach the reading opened next. The composer calls this when
+ * a line is sent, and a fresh job is warmed that can answer it.
+ */
+export function invalidateReadingPrewarm(): void { prewarmCache = null; }
 
 /* ---- the public entry point ------------------------------------------------ */
 export function openReading(o: OpenReadingOptions): ReadingHandle {
@@ -917,7 +975,8 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
     const moon = lunarWindow(dateStr);
     const hasBirth = !!(profile && profile.birthDate);
     const pn = hasBirth ? personalNumerology(profile!.birthDate as string, dateStr) : null;
-    const lifePath = hasBirth ? reduceNumber(digitSum(profile!.birthDate as string)).value : null;
+    const lifePathNow = hasBirth ? lifePathFor(profile!.birthDate as string) : 0;
+    const lifePath = lifePathNow > 0 ? lifePathNow : null;
     const moonEmoji = MOON_EMOJI[moon.phase] || '\u263D';
 
     // coordinate cards: Personal Day (or Universal Day), Moon, Kin, Life Path
@@ -1507,6 +1566,26 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
     const lead = buildRichSection({ title: 'Today', body: r.synthesis as SectionValue, collapsed: false, lead: true });
     if (lead) aiZone.appendChild(lead);
 
+    // The practice layer: keyed to what the person wrote, not to the calendar.
+    // The server composes it only when they have written something, so its
+    // absence is a state to show, not an error. It sits directly after the
+    // day's synthesis: the person meets the day, then what the day asks of
+    // what they are carrying.
+    const navObj = (r.navigation && typeof r.navigation === 'object') ? r.navigation as Record<string, unknown> : null;
+    if (navObj && normaliseVoice(r.navigation as SectionValue)) {
+      const navCard = buildRichSection({
+        title: 'What this asks of you',
+        body: r.navigation as SectionValue,
+        citations: navObj.citations,
+        askPrompt: 'Go deeper on what I am carrying today.',
+        collapsed: false,
+      });
+      if (navCard) aiZone.appendChild(navCard);
+    } else if (tier === 'oracle' || tier === 'mystic') {
+      aiZone.appendChild(el('div', { class: 'rdg-note rdg-nav-invite' },
+        'Write a line on the home screen about what you are carrying, and the next reading answers that as well as the day.'));
+    }
+
     const conv = (normaliseVoice(r.depth_synthesis as SectionValue) ? r.depth_synthesis : r.framework_convergence) as SectionValue;
     const convCites = (r.depth_synthesis && typeof r.depth_synthesis === 'object') ? (r.depth_synthesis as Record<string, unknown>).citations : undefined;
     const convCard = buildRichSection({ title: 'Where the frameworks meet', body: conv, citations: convCites, claim: 'convergence', askPrompt: 'Go deeper on where the frameworks converge today.', collapsed: false });
@@ -1678,7 +1757,7 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
 
   /* ---- the endpoint and polling seams, unchanged in contract -------------- */
   async function start(): Promise<string> {
-    const key = readingKey(base, tier, dateStr);
+    const key = readingKey(base, tier, dateStr, o.getProfile());
     if (prewarmCache && prewarmCache.key === key) {
       const cached = prewarmCache;
       prewarmCache = null;
