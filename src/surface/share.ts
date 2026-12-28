@@ -176,14 +176,6 @@ const PRINT_CSS = [
   'body { font-family: Georgia, "Times New Roman", serif; color: #1A1A1A; margin: 28px 32px; line-height: 1.65; max-width: 680px; }',
   'h1 { font-family: Helvetica, Arial, sans-serif; color: #2C3E5A; font-size: 22px; border-bottom: 2px solid #B8942A; padding-bottom: 8px; margin: 0 0 18px; }',
   'h2, h3 { font-family: Helvetica, Arial, sans-serif; color: #2C3E5A; margin: 20px 0 6px; }',
-  /* Strip flex and grid from every container so sections flow normally. */
-  'div, section, article, aside, header, footer, main, nav { display: block !important; float: none !important; }',
-  /* Remove fixed and absolute heights that cause white gaps. */
-  '* { height: auto !important; min-height: 0 !important; max-height: none !important; }',
-  /* Remove fixed widths so text reflows. */
-  '* { width: auto !important; min-width: 0 !important; max-width: 100% !important; }',
-  /* Collapse position. */
-  '* { position: static !important; }',
   'p { margin: 0 0 10px; font-size: 12px; }',
   '.rdg-headline, .cv-bd-head, .yr-mv-title, .rdg-title, .yr-section, .pf-section, [class*="-head"], [class*="-title"] { font-family: Helvetica, Arial, sans-serif; font-size: 14px; font-weight: bold; color: #2C3E5A; margin: 18px 0 4px; }',
   '[class*="-label"], [class*="-l "], [class*="label"] { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #8A6D2A; }',
@@ -191,6 +183,13 @@ const PRINT_CSS = [
   'a { color: inherit; text-decoration: none; }',
   /* Hide interactive chrome that has no meaning on paper. */
   'button, input, select, textarea, [class*="cue"], [class*="bridge"], [class*="-tap"], [class*="-ask"], [class*="tapdot"], [class*="taplabel"], [class*="share"], [class*="nav"], [class*="toggle"] { display: none !important; }',
+  /* Keep the reading's own layout (tiles, grids, columns); only fit images to the page. */
+  'img, svg { max-width: 100%; height: auto; }',
+  /* Page setup and widows: never leave a heading alone at a page foot, never split a tile or card. */
+  '@page { margin: 16mm 14mm; }',
+  'p, li { orphans: 3; widows: 3; }',
+  'h1, h2, h3, h4, [class*="-h"], [class*="-head"], [class*="-title"], [class*="seclabel"], [class*="eyebrow"] { break-after: avoid; page-break-after: avoid; }',
+  '[class*="tile"], [class*="card"], [class*="coord"], [class*="energy"], [class*="signal"], [class*="window"], [class*="bio"], [class*="chip"] { break-inside: avoid; page-break-inside: avoid; }',
   /* Avoid page breaks inside reading sections. */
   '[class*="-section"], [class*="-row"], [class*="-block"] { page-break-inside: avoid; break-inside: avoid; padding: 6px 0; border-top: 1px solid #E2DAC8; }',
 ].join('\n');
@@ -256,8 +255,8 @@ function renderCardSVG(title: string, body: string, format: ShareFormat, cb?: Ca
   /* Font sizes scaled slightly per format to maximise use of space. */
   const isStory = format === 'story';
   const kickerSize = isStory ? 22 : 20;
-  const titleSize  = isStory ? 58 : 52;
-  const bodySize   = isStory ? 34 : 31;
+  const titleSize  = isStory ? 66 : 60;
+  const bodySize   = isStory ? 42 : 39;
   const bodyLead   = Math.round(bodySize * 1.52);
   const charsPerLine = Math.floor(maxW / (bodySize * 0.53));
 

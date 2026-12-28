@@ -30,7 +30,6 @@
 
 import type { Lens, VesselSignal } from '../data/model';
 import { artefactControlsFromNode } from './artefact';
-import { lifePathFor } from './compatibility';
 import { NUM_DATA } from '../data/numerology-content';
 import { NUM_TIME, NUM_NEURO, SEAL_ARCH } from '../data/reading-content';
 import { cdpUserKeyParts } from '../data/userKey';
@@ -47,35 +46,7 @@ export interface ReadingProfile {
   birthDate?: string;
   birthTime?: string;
   birthPlace?: string;
-  /** IANA zone of the birth place, when it was chosen from the list. */
-  birthTimezone?: string;
   name?: string;
-  /** The life context held on the profile, so the reading can speak to a life. */
-  location?: string;
-  context?: string;
-  roles?: string;
-  projects?: string;
-  currentIntentions?: string;
-  keyPeople?: string;
-}
-
-/**
- * The reading's view of a stored profile: every field a reading may use, named
- * one by one. Three places start a reading (the app at boot, the home surface,
- * and a reading opened for someone), and each had its own copy of this mapping
- * with the birth details and a name only. Naming the fields here also keeps
- * anything device only, such as cycle dates, from travelling with a reading.
- */
-export function readingProfileFrom(p: {
-  birthDate?: string; birthTime?: string; birthPlace?: string; birthTimezone?: string; name?: string;
-  location?: string; context?: string; roles?: string; projects?: string; currentIntentions?: string; keyPeople?: string;
-} | null | undefined): ReadingProfile | null {
-  if (!p) return null;
-  return {
-    birthDate: p.birthDate, birthTime: p.birthTime, birthPlace: p.birthPlace, birthTimezone: p.birthTimezone,
-    name: p.name, location: p.location, context: p.context, roles: p.roles, projects: p.projects,
-    currentIntentions: p.currentIntentions, keyPeople: p.keyPeople,
-  };
 }
 
 export interface OpenReadingOptions {
@@ -156,9 +127,9 @@ function paragraphs(text: string): string[] {
     .replace(/\*([^*]+)\*/g, '$1')                // *italic* -> plain
     .replace(/^#{1,6}\s+/gm, '')                  // ## headings -> plain
     .replace(/^---+$/gm, '')                        // --- separators -> removed
-    .replace(/[ \t]*[\u2014\u2013][ \t]*/g, ', ')   // a dash becomes a comma, taking the space before it
-    .replace(/ - /g, ', ')                          // spaced hyphen -> comma-space
-    .replace(/[ \t]+,/g, ',');                      // never a space before a comma
+    .replace(/\u2014/g, ', ')                      // em dash -> comma-space
+    .replace(/\u2013/g, ', ')                      // en dash -> comma-space
+    .replace(/ - /g, ', ');                         // spaced hyphen -> comma-space
   const trimmed = raw.trim();
   if (!trimmed) return [];
   if (/\n{2,}/.test(trimmed)) {
@@ -422,7 +393,7 @@ function ensureStyle(): void {
 .cdp-surface .rdg-signal { border-left:2px solid var(--gold, #C9A050); background:rgba(0,0,0,.14); border-radius:0 3px 3px 0; padding:13px 16px; margin:0 0 18px; cursor:default; -webkit-appearance:none; appearance:none; text-align:left; width:100%; box-sizing:border-box; border-top:none; border-right:none; border-bottom:none; }
 .cdp-surface .rdg-signal.tap { cursor:pointer; }
 .cdp-surface .rdg-signal-l { font-family:Cinzel, Georgia, serif; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-faint, #9E9282); margin-bottom:6px; }
-.cdp-surface .rdg-signal-t { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:16px; line-height:1.6; color:var(--text-light, #F0E6CC); }
+.cdp-surface .rdg-signal-t { font-family:Georgia, serif; font-size:17px; line-height:1.6; color:var(--text-light, #F0E6CC); }
 .cdp-surface .rdg-seclabel { font-family:Cinzel, Georgia, serif; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-faint, #9E9282); margin:18px 0 10px; }
 .cdp-surface .rdg-bio { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 8px; }
 .cdp-surface .rdg-bio-c { border:1px solid var(--gold-line, #3A3320); border-radius:3px; background:rgba(0,0,0,.12); padding:10px 12px; }
@@ -461,7 +432,7 @@ function ensureStyle(): void {
 .cdp-surface .rdg-body { padding:0 16px 16px; display:none; }
 .cdp-surface .rdg-card.rdg-lead .rdg-body { padding:0; }
 .cdp-surface .rdg-card.open .rdg-body { display:block; }
-.cdp-surface .rdg-p { font-family:'EB Garamond', Georgia, serif; font-size:17px; line-height:1.65; color:var(--text-light); margin:0 0 12px; }
+.cdp-surface .rdg-p { font-family:Georgia, 'Times New Roman', serif; font-size:19px; line-height:1.7; color:var(--text-light); margin:0 0 14px; }
 .cdp-surface .rdg-p:last-child { margin-bottom:0; }
 .cdp-surface .rdg-card.rdg-lead .rdg-body .rdg-p { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:18px; line-height:1.6; color:var(--gold-soft); }
 .cdp-surface .rdg-closing { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:17px; line-height:1.55; color:var(--gold-soft); margin:22px 2px 0; text-align:center; }
@@ -489,13 +460,7 @@ function ensureStyle(): void {
 .cdp-surface .rdg-cite:hover { color:var(--gold-soft, #E8C878); border-color:var(--gold, #C9A050); }
 .cdp-surface .rdg-cite-detail { font-family:Georgia, serif; font-size:11px; line-height:1.6; color:var(--text-dim, #D4C8AE); margin:0 16px 14px; padding:9px 12px; border:1px solid var(--gold-line, #3A3320); border-radius:3px; background:rgba(0,0,0,.14); display:none; }
 .cdp-surface .rdg-cite-detail.open { display:block; }
-.cdp-surface .rdg-cite-detail .rdg-cite-title { color:var(--text-light, #F0E6CC); font-size:12px; margin-top:3px; }
-.cdp-surface .rdg-cite-authors { color:var(--text-muted, #D4C8AE); }
-.cdp-surface .rdg-cite-venue { color:var(--text-dim, #D4C8AE); font-size:11px; margin-top:2px; }
-.cdp-surface .rdg-cite-link { display:inline-block; margin-top:8px; font-family:Cinzel, Georgia, serif; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold, #C9A050); border:1px solid var(--gold, #C9A050); border-radius:3px; padding:5px 10px; text-decoration:none; }
-.cdp-surface .rdg-cite-link:hover { background:rgba(201,160,80,.12); color:var(--gold-soft, #E8C878); }
-.cdp-surface .rdg-cite-link.search { color:var(--text-muted, #D4C8AE); border-color:var(--gold-line, #3A3320); border-style:dashed; }
-.cdp-surface .rdg-cite-note { color:var(--text-muted, #D4C8AE); font-size:10px; margin-top:5px; }
+.cdp-surface .rdg-cite-detail .rdg-cite-title { color:var(--text-light, #F0E6CC); }
 .cdp-surface .rdg-sources { margin:22px 0 0; }
 .cdp-surface .rdg-sources-toggle { background:none; border:none; cursor:pointer; font-family:Cinzel, Georgia, serif; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--text-dim, #D4C8AE); padding:6px 0; display:flex; align-items:center; gap:8px; }
 .cdp-surface .rdg-sources-toggle:hover { color:var(--gold-soft, #E8C878); }
@@ -577,23 +542,9 @@ async function startJob(
   base: string, tier: string, dateStr: string,
   prof: ReadingProfile | null, lens: Lens, userId: string | null,
 ): Promise<string> {
-  const profile: Record<string, unknown> = prof
+  const profile = prof
     ? { dob: prof.birthDate || null, birthTime: prof.birthTime || null, birthPlace: prof.birthPlace || null, name: prof.name || null, readingLang: lens }
     : { readingLang: lens };
-  // The life context held on the profile, and the zone of the birth place.
-  // None of it was sent, so a reading had the birth details and a name and
-  // nothing of the person's roles, projects, intentions or people.
-  if (prof) {
-    const extra: Array<[string, string | undefined]> = [
-      ['birthTimezone', prof.birthTimezone], ['location', prof.location], ['context', prof.context],
-      ['roles', prof.roles], ['projects', prof.projects],
-      ['currentIntentions', prof.currentIntentions], ['keyPeople', prof.keyPeople],
-    ];
-    for (const pair of extra) {
-      const v = pair[1];
-      if (typeof v === 'string' && v.trim()) profile[pair[0]] = v.trim();
-    }
-  }
   /* Resolve the continuity key so a reading persists per person, anonymous or
      signed in: the signed in id goes in the body, the anon device id in the
      header, matching the server v19_userKey contract. An explicit userId passed
@@ -614,13 +565,7 @@ async function startJob(
   return data.jobId;
 }
 
-// The key names the person as well as the day and depth. Without the person,
-// the reading warmed for the reader when the app opened was handed to the
-// first reading opened that day, whoever it was for.
-function readingKey(base: string, tier: string, date: string, who: ReadingProfile | null): string {
-  const person = who ? [who.name || '', who.birthDate || '', who.birthTime || ''].join('~') : 'no-profile';
-  return base + '|' + tier + '|' + date + '|' + person;
-}
+function readingKey(base: string, tier: string, date: string): string { return base + '|' + tier + '|' + date; }
 
 let prewarmCache: { key: string; jobId: Promise<string> } | null = null;
 
@@ -644,24 +589,15 @@ export function prewarmReading(po: PrewarmOptions): void {
     const base = (po.base || '').replace(/\/+$/, '');
     const tier = po.tier || getTier();
     const date = po.date || new Date().toISOString().slice(0, 10);
-    const who = po.getProfile();
-    const key = readingKey(base, tier, date, who);
+    const key = readingKey(base, tier, date);
     if (prewarmCache && prewarmCache.key === key) return;
-    const jobId = startJob(base, tier, date, who, po.getLens(), po.userId || null);
+    const jobId = startJob(base, tier, date, po.getProfile(), po.getLens(), po.userId || null);
     jobId.catch(() => { /* allow openReading to retry from scratch */ });
     prewarmCache = { key, jobId };
   } catch (_e) {
     // pre start is best effort and silent
   }
 }
-
-/**
- * Discard a prewarmed job. The reading is started the moment the app mounts,
- * which is before the person has written anything, so a line written after
- * that could never reach the reading opened next. The composer calls this when
- * a line is sent, and a fresh job is warmed that can answer it.
- */
-export function invalidateReadingPrewarm(): void { prewarmCache = null; }
 
 /* ---- the public entry point ------------------------------------------------ */
 export function openReading(o: OpenReadingOptions): ReadingHandle {
@@ -975,8 +911,7 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
     const moon = lunarWindow(dateStr);
     const hasBirth = !!(profile && profile.birthDate);
     const pn = hasBirth ? personalNumerology(profile!.birthDate as string, dateStr) : null;
-    const lifePathNow = hasBirth ? lifePathFor(profile!.birthDate as string) : 0;
-    const lifePath = lifePathNow > 0 ? lifePathNow : null;
+    const lifePath = hasBirth ? reduceNumber(digitSum(profile!.birthDate as string)).value : null;
     const moonEmoji = MOON_EMOJI[moon.phase] || '\u263D';
 
     // coordinate cards: Personal Day (or Universal Day), Moon, Kin, Life Path
@@ -1314,7 +1249,7 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
   interface NormCite {
     ref: string; display: string; authors: string; year: string; title: string;
     journal: string; publisher: string; doi: string; lineage: string;
-    register: string; counterweight: boolean; link: string; linkKind: string;
+    register: string; counterweight: boolean;
   }
   const REGISTER_LABEL: Record<string, string> = {
     symbolic: 'symbolic', astronomical: 'astronomical', empirical: 'empirical',
@@ -1339,8 +1274,6 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       lineage: String(c.lineage || '').trim(),
       register: String(c.register || '').trim(),
       counterweight: c.counterweight === true,
-      link: String(c.link || '').trim(),
-      linkKind: String(c.link_kind || c.linkKind || '').trim(),
     };
   }
   function curatedFor(claimTag?: string): NormCite[] {
@@ -1349,7 +1282,6 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       ref: e.ref, display: e.display, authors: e.authors, year: e.year, title: e.title,
       journal: e.journal, publisher: e.publisher, doi: e.doi, lineage: e.lineage,
       register: e.register, counterweight: e.counterweight,
-      link: e.link, linkKind: e.linkKind,
     }));
   }
   function uniqueSorted(parts: NormCite[][]): NormCite[] {
@@ -1392,43 +1324,15 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       if (openRefHolder.ref === c.ref && detail.classList.contains('open')) { detail.classList.remove('open'); openRefHolder.ref = ''; return; }
       openRefHolder.ref = c.ref;
       clear(detail);
-      // The full reference, and a way to reach it. A bibliography a reader
-      // cannot follow is a claim of rigour rather than the practice of it, so
-      // the citation carries its title, where it was published, and a link.
-      // The link never overstates what is known: a registered identifier
-      // resolves directly, and an entry with no held identifier offers a
-      // search of a recognised index, labelled as a search.
+      // Show only enough to confirm the source is real: author, year, register.
+      // Full bibliographic detail (title, DOI, publisher, lineage) stays in the
+      // CDP bibliography and is not surfaced in the reading output.
       const tags = el('div', { class: 'rdg-cite-tags' });
       const reg = REGISTER_LABEL[c.register] || c.register;
       if (reg) tags.appendChild(el('span', { class: 'rdg-cite-tag' }, reg));
       if (c.counterweight) tags.appendChild(el('span', { class: 'rdg-cite-tag counter' }, 'sceptical counterweight'));
       if (tags.firstChild) detail.appendChild(tags);
-
-      if (c.authors || c.year) {
-        detail.appendChild(el('div', { class: 'rdg-cite-authors' }, [c.authors, c.year].filter(Boolean).join(', ')));
-      }
-      if (c.title) detail.appendChild(el('div', { class: 'rdg-cite-title' }, c.title));
-      const where = c.journal || c.publisher;
-      if (where) detail.appendChild(el('div', { class: 'rdg-cite-venue' }, where));
-      if (c.doi) detail.appendChild(el('div', { class: 'rdg-cite-venue' }, 'doi ' + c.doi));
-
-      if (c.link) {
-        const isSearch = c.linkKind === 'scholar_search' || c.linkKind === 'worldcat_search';
-        const label = c.linkKind === 'doi' ? 'Open the paper'
-          : c.linkKind === 'worldcat_isbn' ? 'Find this book in a library'
-          : c.linkKind === 'url' ? 'Open the source'
-          : c.linkKind === 'worldcat_search' ? 'Search library catalogues'
-          : 'Search the scholarly index';
-        const a = el('a', {
-          class: 'rdg-cite-link' + (isSearch ? ' search' : ''),
-          href: c.link, target: '_blank', rel: 'noopener noreferrer',
-        }, label);
-        detail.appendChild(a);
-        if (isSearch) {
-          detail.appendChild(el('div', { class: 'rdg-cite-note' },
-            'No registered identifier is held for this entry, so this is a search rather than a direct link.'));
-        }
-      }
+      if (c.authors || c.year) detail.appendChild(el('div', {}, [c.authors, c.year].filter(Boolean).join(', ')));
       detail.classList.add('open');
     });
     return chip;
@@ -1443,17 +1347,8 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
     const visible = cites.slice(0, MAX_VISIBLE_CITES);
     const hidden = cites.slice(MAX_VISIBLE_CITES);
     for (const c of visible) row.appendChild(makeChip(c, detail, openRefHolder));
-    // The overflow is offered rather than withheld. A reader who wants the rest
-    // of the evidence for a claim should be able to see all of it.
-    if (hidden.length > 0) {
-      const more = el('button', { type: 'button', class: 'rdg-cites-more' },
-        'and ' + String(hidden.length) + ' more');
-      more.addEventListener('click', () => {
-        if (more.parentNode) more.parentNode.removeChild(more);
-        for (const c of hidden) row.appendChild(makeChip(c, detail, openRefHolder));
-      });
-      row.appendChild(more);
-    }
+    // Hard cap: the overflow is intentionally not offered in the reading output.
+    // The full bibliography lives in the CDP platform, not in user-visible readings.
     if (!row.firstChild) return null;
     wrap.appendChild(row);
     wrap.appendChild(detail);
@@ -1565,26 +1460,6 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
 
     const lead = buildRichSection({ title: 'Today', body: r.synthesis as SectionValue, collapsed: false, lead: true });
     if (lead) aiZone.appendChild(lead);
-
-    // The practice layer: keyed to what the person wrote, not to the calendar.
-    // The server composes it only when they have written something, so its
-    // absence is a state to show, not an error. It sits directly after the
-    // day's synthesis: the person meets the day, then what the day asks of
-    // what they are carrying.
-    const navObj = (r.navigation && typeof r.navigation === 'object') ? r.navigation as Record<string, unknown> : null;
-    if (navObj && normaliseVoice(r.navigation as SectionValue)) {
-      const navCard = buildRichSection({
-        title: 'What this asks of you',
-        body: r.navigation as SectionValue,
-        citations: navObj.citations,
-        askPrompt: 'Go deeper on what I am carrying today.',
-        collapsed: false,
-      });
-      if (navCard) aiZone.appendChild(navCard);
-    } else if (tier === 'oracle' || tier === 'mystic') {
-      aiZone.appendChild(el('div', { class: 'rdg-note rdg-nav-invite' },
-        'Write a line on the home screen about what you are carrying, and the next reading answers that as well as the day.'));
-    }
 
     const conv = (normaliseVoice(r.depth_synthesis as SectionValue) ? r.depth_synthesis : r.framework_convergence) as SectionValue;
     const convCites = (r.depth_synthesis && typeof r.depth_synthesis === 'object') ? (r.depth_synthesis as Record<string, unknown>).citations : undefined;
@@ -1757,30 +1632,13 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
 
   /* ---- the endpoint and polling seams, unchanged in contract -------------- */
   async function start(): Promise<string> {
-    const key = readingKey(base, tier, dateStr, o.getProfile());
+    const key = readingKey(base, tier, dateStr);
     if (prewarmCache && prewarmCache.key === key) {
       const cached = prewarmCache;
       prewarmCache = null;
       try { return await cached.jobId; } catch (_e) { /* fall through to a fresh start */ }
     }
     return startJob(base, tier, dateStr, o.getProfile(), o.getLens(), o.userId || null);
-  }
-
-  /* A reading whose parts failed on the server arrives complete but with the
-     failed parts listed. Say so quietly, and offer to compose those parts again. */
-  function missingNote(raw: unknown): void {
-    const outer = (raw && typeof raw === 'object') ? (raw as Record<string, unknown>) : {};
-    const r = (outer.reading && typeof outer.reading === 'object' ? outer.reading : outer) as Record<string, unknown>;
-    const missing = Array.isArray(r.missingSections) ? (r.missingSections as unknown[]) : [];
-    if (!missing.length) return;
-    const box = el('div', { class: 'rdg-note rdg-missing' });
-    box.appendChild(el('span', {}, missing.length === 1
-      ? 'One part of this reading did not arrive. The day above is complete. '
-      : missing.length + ' parts of this reading did not arrive. The day above is complete. '));
-    const btn = el('button', { class: 'rdg-ask', type: 'button' }, 'Compose the missing parts again');
-    btn.addEventListener('click', () => { (btn as HTMLButtonElement).disabled = true; setStatus('Composing the missing parts again.'); void run(); });
-    box.appendChild(btn);
-    aiZone.appendChild(box);
   }
 
   async function run(): Promise<void> {
@@ -1803,7 +1661,7 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       // a single bad payload is logged precisely and polling continues, giving
       // completion every chance to land.
       try {
-        if (st.status === 'complete') { setProgress(100); progressWrap.style.display = 'none'; renderAI(st.result); missingNote(st.result); ensureShareBar(); if (o.reflect) o.reflect((o.title || 'Your reading') + ' is ready, here under your hand.'); return; }
+        if (st.status === 'complete') { setProgress(100); progressWrap.style.display = 'none'; renderAI(st.result); ensureShareBar(); if (o.reflect) o.reflect((o.title || 'Your reading') + ' is ready, here under your hand.'); return; }
         if (st.status === 'error') { setStatus('The reading hit a snag on the server. The day above is yours in full; please try the depth again shortly.'); return; }
         if (st.status === 'phase1_complete' && st.phase1 && !shownPhase1) {
           shownPhase1 = true;
