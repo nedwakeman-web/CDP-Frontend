@@ -1766,6 +1766,23 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
     return startJob(base, tier, dateStr, o.getProfile(), o.getLens(), o.userId || null);
   }
 
+  /* A reading whose parts failed on the server arrives complete but with the
+     failed parts listed. Say so quietly, and offer to compose those parts again. */
+  function missingNote(raw: unknown): void {
+    const outer = (raw && typeof raw === 'object') ? (raw as Record<string, unknown>) : {};
+    const r = (outer.reading && typeof outer.reading === 'object' ? outer.reading : outer) as Record<string, unknown>;
+    const missing = Array.isArray(r.missingSections) ? (r.missingSections as unknown[]) : [];
+    if (!missing.length) return;
+    const box = el('div', { class: 'rdg-note rdg-missing' });
+    box.appendChild(el('span', {}, missing.length === 1
+      ? 'One part of this reading did not arrive. The day above is complete. '
+      : missing.length + ' parts of this reading did not arrive. The day above is complete. '));
+    const btn = el('button', { class: 'rdg-ask', type: 'button' }, 'Compose the missing parts again');
+    btn.addEventListener('click', () => { btn.disabled = true; setStatus('Composing the missing parts again.'); void run(); });
+    box.appendChild(btn);
+    aiZone.appendChild(box);
+  }
+
   async function run(): Promise<void> {
     let jobId: string;
     try { jobId = await start(); }
@@ -1786,7 +1803,7 @@ export function openReading(o: OpenReadingOptions): ReadingHandle {
       // a single bad payload is logged precisely and polling continues, giving
       // completion every chance to land.
       try {
-        if (st.status === 'complete') { setProgress(100); progressWrap.style.display = 'none'; renderAI(st.result); ensureShareBar(); if (o.reflect) o.reflect((o.title || 'Your reading') + ' is ready, here under your hand.'); return; }
+        if (st.status === 'complete') { setProgress(100); progressWrap.style.display = 'none'; renderAI(st.result); missingNote(st.result); ensureShareBar(); if (o.reflect) o.reflect((o.title || 'Your reading') + ' is ready, here under your hand.'); return; }
         if (st.status === 'error') { setStatus('The reading hit a snag on the server. The day above is yours in full; please try the depth again shortly.'); return; }
         if (st.status === 'phase1_complete' && st.phase1 && !shownPhase1) {
           shownPhase1 = true;
