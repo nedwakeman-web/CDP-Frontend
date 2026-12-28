@@ -51,7 +51,7 @@ function ensureStyle(): void {
     '.cdp-surface .ab2-hero-cipher{width:6.2cqw;min-width:38px;max-width:80px;height:auto;display:block;margin-bottom:1.4cqw}',
     '.cdp-surface .ab2-hero-eyebrow{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:clamp(8px,1.05cqw,14px);letter-spacing:.32em;text-transform:uppercase;color:#A58459;margin-bottom:1.4cqw;line-height:1.4}',
     '.cdp-surface .ab2-hero-title{font-family:Cinzel,Georgia,serif;font-weight:500;font-size:clamp(17px,3.6cqw,52px);letter-spacing:.1em;text-transform:uppercase;color:#C9A050;line-height:1.15;margin:0}',
-    '.cdp-surface .ab2-hero-subtitle{font-family:"EB Garamond",Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(14px,2.8cqw,40px);color:#D9C087;line-height:1.25;margin:.4cqw 0 0}',
+    '.cdp-surface .ab2-hero-subtitle{font-family:"EB Garamond",Georgia,serif;font-style:normal;font-weight:400;font-size:clamp(14px,2.8cqw,40px);color:#D9C087;line-height:1.25;margin:.4cqw 0 0}',
     '.cdp-surface .ab2-eyebrow{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold,#C9A050);text-align:center;margin-bottom:8px}',
     '.cdp-surface .ab2-title{font-family:Cinzel,Georgia,serif;font-size:clamp(20px,4vw,30px);font-weight:500;letter-spacing:.06em;color:var(--text-light,#F0E6CC);text-align:center;margin:0 0 12px;line-height:1.2}',
     '.cdp-surface .ab2-sub{font-family:"EB Garamond",Georgia,serif;font-size:17px;line-height:1.65;color:var(--text-dim,#D4C8AE);text-align:center;margin:0 0 28px}',
@@ -65,7 +65,7 @@ function ensureStyle(): void {
     '@media(max-width:600px){.cdp-surface .ab2-grid{grid-template-columns:1fr}}',
     '.cdp-surface .ab2-card{background:var(--navy,#0D1E33);border:1px solid var(--gold-line,#3A3320);border-radius:8px;padding:18px 16px}',
     '.cdp-surface .ab2-ce{font-family:Cinzel,Georgia,serif;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold,#C9A050);margin-bottom:3px}',
-    '.cdp-surface .ab2-cs{font-family:"EB Garamond",Georgia,serif;font-style:italic;font-size:15px;color:var(--text-dim,#D4C8AE);margin-bottom:12px}',
+    '.cdp-surface .ab2-cs{font-family:"EB Garamond",Georgia,serif;font-style:normal;font-size:15px;color:var(--text-dim,#D4C8AE);margin-bottom:12px}',
     '.cdp-surface .ab2-card img{width:100%;border-radius:4px;margin-bottom:12px;display:block}',
     '.cdp-surface .ab2-card p{font-family:"EB Garamond",Georgia,serif;font-size:15px;line-height:1.6;color:var(--text-light,#F0E6CC);margin:0 0 10px}',
     '.cdp-surface .ab2-eg{font-family:"EB Garamond",Georgia,serif;font-size:14px;line-height:1.55;color:var(--text-dim,#D4C8AE);margin-top:8px}',
@@ -87,7 +87,7 @@ function ensureStyle(): void {
     /* science rows section */
     '.cdp-surface .ab2-sci-eyebrow{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold,#C9A050);text-align:center;margin-bottom:8px}',
     '.cdp-surface .ab2-sci-title{font-family:Cinzel,Georgia,serif;font-size:clamp(18px,3.5vw,26px);font-weight:500;color:var(--text-light,#F0E6CC);text-align:center;margin:0 0 6px;line-height:1.25}',
-    '.cdp-surface .ab2-sci-title em{font-family:"EB Garamond",Georgia,serif;font-style:italic;font-weight:400}',
+    '.cdp-surface .ab2-sci-title em{font-family:"EB Garamond",Georgia,serif;font-style:normal;font-weight:400}',
     '.cdp-surface .ab2-col-heads{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 4px;padding:0 4px}',
     '@media(max-width:600px){.cdp-surface .ab2-col-heads{display:none}}',
     '.cdp-surface .ab2-ch{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:6px 0}',
@@ -112,10 +112,10 @@ function ensureStyle(): void {
     '.cdp-surface .ab2-exp-head.science{color:var(--teal,#81CDB6);border-color:rgba(129,205,182,.3)}',
     '.cdp-surface .ab2-exp-body{font-family:"EB Garamond",Georgia,serif;font-size:15px;line-height:1.65;color:var(--text-light,#F0E6CC);margin-bottom:12px}',
     '.cdp-surface .ab2-exp-ref{font-family:"EB Garamond",Georgia,serif;font-size:13px;line-height:1.5;color:var(--text-dim,#D4C8AE);margin-bottom:4px}',
-    '.cdp-surface .ab2-exp-ref em{font-style:italic}',
+    '.cdp-surface .ab2-exp-ref em{font-style:normal}',
     /* epigraph */
     '.cdp-surface .ab2-epi{margin:28px 0 20px;padding:22px 20px;text-align:center}',
-    '.cdp-surface .ab2-epi-q{font-family:"EB Garamond",Georgia,serif;font-style:italic;font-size:20px;line-height:1.5;color:var(--text-light,#F0E6CC);margin-bottom:8px;text-align:center}',
+    '.cdp-surface .ab2-epi-q{font-family:"EB Garamond",Georgia,serif;font-style:normal;font-size:20px;line-height:1.5;color:var(--text-light,#F0E6CC);margin-bottom:8px;text-align:center}',
     '.cdp-surface .ab2-epi-a{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim,#D4C8AE);text-align:center}',
     /* cta */
     '.cdp-surface .ab2-cta{font-family:Cinzel,Georgia,serif;font-size:12px;letter-spacing:.16em;background:transparent;color:var(--gold,#C9A050);border:1px solid var(--gold,#C9A050);padding:15px 16px;border-radius:8px;cursor:pointer;width:100%;margin-top:20px;-webkit-tap-highlight-color:rgba(201,160,80,.18);transition:background .15s,transform .1s}',
@@ -420,7 +420,7 @@ export function openAbout(o: OpenAboutOptions): AboutHandle {
   // CTA: open reading
   if (o.onEnterReading) {
     const cta = el('button', { type: 'button', class: 'ab2-cta' }, 'Open today\u2019s reading');
-    cta.addEventListener('click', () => { close(); if (o.onEnterReading) o.onEnterReading(); });
+    cta.addEventListener('click', () => { if (o.onEnterReading) o.onEnterReading(); });
     wrap.appendChild(cta);
     wrap.appendChild(el('div', { class: 'ab2-cta-note' }, 'where the two telescopes meet on one screen'));
   }

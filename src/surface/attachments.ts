@@ -130,7 +130,7 @@ function ensureStyle(): void {
     '.cdp-surface .attach-chip .rm { flex-shrink:0; width:20px; height:20px; border:none; background:transparent; color:var(--text-dim); cursor:pointer; font-size:15px; line-height:1; border-radius:2px; transition:color .2s, background .2s; }',
     '.cdp-surface .attach-chip .rm:hover { color:var(--gold); background:rgba(201,160,80,0.12); }',
     '.cdp-surface .ask.drag-over .ask-input { border-color:var(--gold); background:rgba(201,160,80,0.06); }',
-    '.cdp-surface .ask.drag-over::after { content:"Drop to bring this into the compass"; display:block; text-align:center; font-family:Georgia, serif; font-style:italic; font-size:12px; color:var(--gold); margin-top:8px; }',
+    '.cdp-surface .ask.drag-over::after { content:"Drop to bring this into the compass"; display:block; text-align:center; font-family:Georgia, serif; font-style:normal; font-size:12px; color:var(--gold); margin-top:8px; }',
   ].join('\n');
   document.head.appendChild(style);
 }

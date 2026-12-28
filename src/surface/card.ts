@@ -313,7 +313,7 @@ class Layout {
 function txt(lines: string[], x: number, y: number, size: number, colour: string, lineH: number, font: string, opts?: { italic?: boolean; anchor?: string; spacing?: number; weight?: string }): string {
   const o = opts || {};
   const a = o.anchor ? ' text-anchor="' + o.anchor + '"' : '';
-  const it = o.italic ? ' font-style="italic"' : '';
+  const it = o.italic ? ' font-style="normal"' : '';
   const ls = o.spacing != null ? ' letter-spacing="' + o.spacing + '"' : '';
   const wt = o.weight ? ' font-weight="' + o.weight + '"' : '';
   const ts = lines.map((ln, i) => '<tspan x="' + x + '" dy="' + (i === 0 ? 0 : lineH) + '">' + esc(ln) + '</tspan>').join('');
@@ -398,7 +398,7 @@ export function buildCardSVG(m: CardModel, _lens: Lens, sel: 'morning' | 'aftern
     L.add(txt(['PERSONAL DAY ' + pd.value], tx, top + 34, 11, C.faint, 0, FONT.caps, { spacing: 3 }), 0);
     L.add(txt([pd.name], tx, top + 60, 19, numColour, 0, FONT.serif), 0);
     L.add(txt(meaningLines, tx, top + 84, 14, C.dim, 21, FONT.sans), 0);
-    L.add('<g class="ctap" style="cursor:pointer" data-prompt="' + esc('My Personal Day is ' + pd.value + ', ' + pd.name + '. What does this energy ask of me today.') + '"><rect x="' + (PAD - 22) + '" y="' + top + '" width="' + (inner + 44) + '" height="' + panelH + '" rx="13" fill="transparent"/>' + arrowNE(W - PAD - 32, top + 34, C.teal) + '<text x="' + (W - PAD) + '" y="' + (top + 34) + '" text-anchor="end" font-family="' + FONT.serif + '" font-style="italic" font-size="13" fill="' + C.teal + '">' + esc('Ask') + '</text></g>', 0);
+    L.add('<g class="ctap" style="cursor:pointer" data-prompt="' + esc('My Personal Day is ' + pd.value + ', ' + pd.name + '. What does this energy ask of me today.') + '"><rect x="' + (PAD - 22) + '" y="' + top + '" width="' + (inner + 44) + '" height="' + panelH + '" rx="13" fill="transparent"/>' + arrowNE(W - PAD - 32, top + 34, C.teal) + '<text x="' + (W - PAD) + '" y="' + (top + 34) + '" text-anchor="end" font-family="' + FONT.serif + '" font-style="normal" font-size="13" fill="' + C.teal + '">' + esc('Ask') + '</text></g>', 0);
     L.add('', panelH + 28);
   }
 
@@ -571,16 +571,16 @@ function ensureStyle(): void {
 .cdp-surface .card-dd-h { font-family:Cinzel, Georgia, serif; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold, #C9A050); }
 .cdp-surface .card-dd-x { background:none; border:none; color:var(--text-dim, #D4C8AE); font-size:22px; line-height:1; cursor:pointer; padding:0 4px; }
 .cdp-surface .card-dd-thread { overflow-y:auto; padding:16px 18px; flex:1; }
-.cdp-surface .card-dd-q { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:15px; color:var(--text-dim, #D4C8AE); margin:0 0 8px; }
+.cdp-surface .card-dd-q { font-family:'EB Garamond', Georgia, serif; font-style:normal; font-size:15px; color:var(--text-dim, #D4C8AE); margin:0 0 8px; }
 .cdp-surface .card-dd-a { margin:0 0 18px; padding-left:12px; border-left:2px solid var(--gold-line, #BFA363); }
-.cdp-surface .card-dd-wait { color:var(--text-faint, #9E9282); font-style:italic; font-family:'EB Garamond', Georgia, serif; }
+.cdp-surface .card-dd-wait { color:var(--text-faint, #9E9282); font-style:normal; font-family:'EB Garamond', Georgia, serif; }
 .cdp-surface .card-dd-p { font-family:Georgia, serif; font-size:15px; line-height:1.7; color:var(--text-light, #F0E6CC); margin:0 0 11px; }
 .cdp-surface .card-dd-foot { display:flex; gap:8px; padding:12px 14px; border-top:1px solid rgba(191,163,99,.22); background:var(--panel-deep, #031831); }
 .cdp-surface .card-dd-in { flex:1; resize:none; background:var(--card, #122440); border:1px solid rgba(191,163,99,.3); border-radius:6px; color:var(--text-light, #F0E6CC); font-family:Georgia, serif; font-size:14px; padding:9px 11px; line-height:1.5; }
 .cdp-surface .card-dd-in:focus { outline:none; border-color:var(--gold, #C9A050); }
 .cdp-surface .card-dd-ask { background:none; border:1px solid var(--gold, #C9A050); color:var(--gold, #C9A050); font-family:Cinzel, Georgia, serif; font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:0 16px; border-radius:6px; cursor:pointer; }
 .cdp-surface .card-src-h { font-family:Cinzel, Georgia, serif; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold, #C9A050); margin:16px 0 2px; }
-.cdp-surface .card-src-note { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:12px; color:var(--text-faint, #9E9282); margin:0 0 8px; }
+.cdp-surface .card-src-note { font-family:'EB Garamond', Georgia, serif; font-style:normal; font-size:12px; color:var(--text-faint, #9E9282); margin:0 0 8px; }
 .cdp-surface .card-src-line { font-family:Georgia, serif; font-size:12.5px; line-height:1.55; color:var(--text-dim, #D4C8AE); margin:0 0 6px; }
 .cdp-surface .card-src-line b { color:var(--text-light, #F0E6CC); font-weight:600; }
 .cdp-surface .card-tabs { display:flex; gap:8px; margin:0 0 14px; flex-wrap:wrap; }

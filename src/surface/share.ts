@@ -179,7 +179,7 @@ const PRINT_CSS = [
   'p { margin: 0 0 10px; font-size: 12px; }',
   '.rdg-headline, .cv-bd-head, .yr-mv-title, .rdg-title, .yr-section, .pf-section, [class*="-head"], [class*="-title"] { font-family: Helvetica, Arial, sans-serif; font-size: 14px; font-weight: bold; color: #2C3E5A; margin: 18px 0 4px; }',
   '[class*="-label"], [class*="-l "], [class*="label"] { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #8A6D2A; }',
-  '[class*="cite"], [class*="ref"], [class*="source"] { font-size: 10px; color: #666; font-style: italic; }',
+  '[class*="cite"], [class*="ref"], [class*="source"] { font-size: 10px; color: #666; font-style: normal; }',
   'a { color: inherit; text-decoration: none; }',
   /* Hide interactive chrome that has no meaning on paper. */
   'button, input, select, textarea, [class*="cue"], [class*="bridge"], [class*="-tap"], [class*="-ask"], [class*="tapdot"], [class*="taplabel"], [class*="share"], [class*="nav"], [class*="toggle"] { display: none !important; }',

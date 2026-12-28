@@ -76,7 +76,7 @@ export class Layout {
 export function txt(lines: string[], x: number, y: number, size: number, colour: string, lineH: number, font: string, opts?: { italic?: boolean; anchor?: string; spacing?: number; weight?: string }): string {
   const o = opts || {};
   const a = o.anchor ? ' text-anchor="' + o.anchor + '"' : '';
-  const it = o.italic ? ' font-style="italic"' : '';
+  const it = o.italic ? ' font-style="normal"' : '';
   const ls = o.spacing != null ? ' letter-spacing="' + o.spacing + '"' : '';
   const wt = o.weight ? ' font-weight="' + o.weight + '"' : '';
   const ts = lines.map((ln, i) => '<tspan x="' + x + '" dy="' + (i === 0 ? 0 : lineH) + '">' + esc(ln) + '</tspan>').join('');

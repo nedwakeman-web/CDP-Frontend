@@ -80,12 +80,6 @@ function isMaster(n: number): boolean { return MASTERS.has(n); }
 function digitSum(n: number): number { return String(n).split('').reduce((s, d) => s + Number(d), 0); }
 function numName(n: number): string { const d = NUM_DATA[n]; return d ? d.n : ''; }
 
-/** Life Path number for a stored ISO birth date, 0 when absent. Used by the reading. */
-export function lifePathFor(birthDate: string | null | undefined): number {
-  if (!birthDate) return 0;
-  return lifePath(birthDate).value;
-}
-
 function lifePath(birthDate: string): { value: number; master: boolean } {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
   if (!m) return { value: 0, master: false };
@@ -159,59 +153,12 @@ function biorhythmsToday(birthDate: string): Array<{ label: string; pct: number 
 
 interface PickPerson { id: string; name: string; birthDate?: string; relationship?: string; context?: string; roles?: string; projects?: string; currentIntentions?: string; keyPeople?: string; }
 interface PersonPayload { name: string; birthYear?: number; birthMonth?: number; birthDay?: number; relationship?: string; context?: string; roles?: string; projects?: string; currentIntentions?: string; keyPeople?: string; }
-/**
- * Accepts the birth date shapes that have been written to storage over the
- * life of the app, and returns numbers or null. Deliberately conservative:
- * an ambiguous value is rejected rather than guessed, because a wrong birth
- * date is worse than an absent one.
- */
-function parseBirthDate(v?: string): { year: number; month: number; day: number } | null {
-  if (!v) return null;
-  const t = String(v).trim();
-  // ISO, with or without a time component: 1979-10-02, 1979-10-02T00:00:00.000Z
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/.exec(t);
-  if (!m) {
-    // Slash or dot separated ISO order: 1979/10/02, 1979.10.02
-    m = /^(\d{4})[/.](\d{1,2})[/.](\d{1,2})$/.exec(t);
-  }
-  if (m) {
-    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
-    return valid(y, mo, d) ? { year: y, month: mo, day: d } : null;
-  }
-  // Day first with a four digit year: 02/10/1979, 2-10-1979, 02.10.1979.
-  // Only accepted when the first field cannot be a month, so 02/10/1979 is
-  // rejected as ambiguous rather than read as either order.
-  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t);
-  if (m) {
-    const a = Number(m[1]), b = Number(m[2]), y = Number(m[3]);
-    if (a > 12 && b <= 12 && valid(y, b, a)) return { year: y, month: b, day: a };
-    return null;
-  }
-  return null;
-}
-
-function valid(y: number, mo: number, d: number): boolean {
-  if (!(y >= 1900 && y <= 2100)) return false;
-  if (!(mo >= 1 && mo <= 12)) return false;
-  if (!(d >= 1 && d <= 31)) return false;
-  const probe = new Date(Date.UTC(y, mo - 1, d));
-  return probe.getUTCFullYear() === y && probe.getUTCMonth() === mo - 1 && probe.getUTCDate() === d;
-}
-
 function toPayload(p: PickPerson): PersonPayload {
   const out: PersonPayload = { name: p.name };
-  // Parse leniently, emit strictly. The anchored regex that used to guard
-  // this accepted only a bare YYYY-MM-DD, so a record saved by an earlier
-  // editor, or carrying a time component, silently produced no birth date
-  // at all. The profiles screen parses the same value leniently, so the
-  // person's details showed on screen while the reading was told it had
-  // none. Accept the shapes that have actually been written, and still send
-  // only numbers.
-  const parsed = parseBirthDate(p.birthDate);
-  if (parsed) {
-    out.birthYear = parsed.year;
-    out.birthMonth = parsed.month;
-    out.birthDay = parsed.day;
+  if (p.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(p.birthDate)) {
+    out.birthYear = Number(p.birthDate.slice(0, 4));
+    out.birthMonth = Number(p.birthDate.slice(5, 7));
+    out.birthDay = Number(p.birthDate.slice(8, 10));
   }
   // Deep fields, sent so the synthesis can speak to who each person actually is,
   // not only their coordinates. The server prompt weaves these into the prose.
@@ -269,7 +216,7 @@ function ensureStyle(): void {
     '.cdp-surface .cm-seclabel{font-family:Cinzel,Georgia,serif;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-faint,#9E9282);margin:28px 0 14px;text-align:center;display:flex;align-items:center;gap:12px}.cdp-surface .cm-seclabel::before,.cdp-surface .cm-seclabel::after{content:\'\';flex:1;height:1px;background:rgba(201,160,80,.12)}',
     '.cdp-surface .cm-cols{display:flex;gap:12px;flex-wrap:wrap}',
     '.cdp-surface .cm-col{flex:1;min-width:200px;border:1px solid var(--gold-line,#3A3320);border-radius:4px;background:var(--navy,#0D1E33);padding:14px 16px}',
-    '.cdp-surface .cm-name{font-family:\'EB Garamond\',Georgia,serif;font-size:20px;color:var(--gold,#C9A050);margin-bottom:12px;font-style:italic}',
+    '.cdp-surface .cm-name{font-family:\'EB Garamond\',Georgia,serif;font-size:20px;color:var(--gold,#C9A050);margin-bottom:12px;font-style:normal}',
     '.cdp-surface .cm-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(191,163,99,.1)}',
     '.cdp-surface .cm-row:last-child{border-bottom:none}',
     '.cdp-surface .cm-rl{font-family:Cinzel,Georgia,serif;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint,#9E9282);align-self:center}',
@@ -279,30 +226,30 @@ function ensureStyle(): void {
     '.cdp-surface .cm-tap{cursor:pointer}',
     '.cdp-surface .cm-title{font-family:Cinzel,Georgia,serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#C9A050);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(201,160,80,.12)}',
     '.cdp-surface .cm-ask{font-family:\'EB Garamond\',Georgia,serif;font-size:12px;color:var(--teal,#81CDB6)}',
-    '.cdp-surface .cm-sub{font-family:\'EB Garamond\',Georgia,serif;font-style:italic;font-size:18px;line-height:1.4;color:var(--gold-soft,#E8C878);margin-bottom:12px}',
+    '.cdp-surface .cm-sub{font-family:\'EB Garamond\',Georgia,serif;font-style:normal;font-size:18px;line-height:1.4;color:var(--gold-soft,#E8C878);margin-bottom:12px}',
     '.cdp-surface .cm-p{font-family:"EB Garamond",Georgia,serif;font-size:16px;line-height:1.8;color:var(--text-light,#F0E6CC);margin:0 0 14px}',
     '.cdp-surface .cm-p:last-child{margin-bottom:0}',
-    '.cdp-surface .cm-p em{color:var(--gold-soft,#E8C878);font-style:italic}',
+    '.cdp-surface .cm-p em{color:var(--gold-soft,#E8C878);font-style:normal}',
     '.cdp-surface .cm-p strong{color:var(--text-light,#F0E6CC);font-weight:500}',
     '.cdp-surface .cm-big{font-family:\'EB Garamond\',Georgia,serif;font-size:22px;color:var(--gold,#C9A050)}',
     '.cdp-surface .cm-big.master{color:var(--master,#C8A0FF)}',
     '.cdp-surface .cm-gloss{font-family:Georgia,serif;font-size:13px;line-height:1.6;color:var(--text-muted,#D4C8AE);margin-top:4px}',
-    '.cdp-surface .cm-question{font-family:\'EB Garamond\',Georgia,serif;font-style:italic;font-size:17px;line-height:1.55;color:var(--gold-soft,#E8C878);border-left:2px solid var(--gold-line,#3A3320);padding-left:14px;margin:16px 0}',
-    '.cdp-surface .cm-closing{font-family:\'EB Garamond\',Georgia,serif;font-style:italic;font-size:17px;line-height:1.55;color:var(--text-light,#F0E6CC);text-align:center;margin:18px 2px}',
+    '.cdp-surface .cm-question{font-family:\'EB Garamond\',Georgia,serif;font-style:normal;font-size:17px;line-height:1.55;color:var(--gold-soft,#E8C878);border-left:2px solid var(--gold-line,#3A3320);padding-left:14px;margin:16px 0}',
+    '.cdp-surface .cm-closing{font-family:\'EB Garamond\',Georgia,serif;font-style:normal;font-size:17px;line-height:1.55;color:var(--text-light,#F0E6CC);text-align:center;margin:18px 2px}',
     /* Headline block */
     '.cdp-surface .cm-headline-wrap{margin:0 0 22px}',
-    '.cdp-surface .cm-headline{font-family:\'EB Garamond\',Georgia,serif;font-style:italic;font-size:22px;line-height:1.5;color:var(--text-light,#F0E6CC);text-align:center;padding:18px 8px;border-left:3px solid var(--gold,#C9A050);border-right:3px solid var(--gold,#C9A050);background:rgba(18,36,64,.4);border-radius:4px}',
+    '.cdp-surface .cm-headline{font-family:\'EB Garamond\',Georgia,serif;font-style:normal;font-size:22px;line-height:1.5;color:var(--text-light,#F0E6CC);text-align:center;padding:18px 8px;border-left:3px solid var(--gold,#C9A050);border-right:3px solid var(--gold,#C9A050);background:rgba(18,36,64,.4);border-radius:4px}',
     /* Pair cards (gifts/tensions) with symbol */
     '.cdp-surface .cm-pair-card{border-left:3px solid var(--gold,#C9A050)}',
     '.cdp-surface .cm-pair-symbol{font-size:20px;margin-bottom:6px;color:var(--gold,#C9A050)}',
-    '.cdp-surface .cm-pair-headline{font-family:\'EB Garamond\',Georgia,serif;font-style:italic;font-size:18px;line-height:1.45;color:var(--gold-soft,#E8C878);margin:6px 0 10px}',
+    '.cdp-surface .cm-pair-headline{font-family:\'EB Garamond\',Georgia,serif;font-style:normal;font-size:18px;line-height:1.45;color:var(--gold-soft,#E8C878);margin:6px 0 10px}',
     /* For Ned / For Connie cards */
     '.cdp-surface .cm-for-card{border:1px solid var(--gold-line,#3A3320);border-top:2px solid var(--gold,#C9A050);border-radius:4px;background:var(--card,#122440);padding:14px 16px;margin-bottom:11px}',
     '.cdp-surface .cm-for-name{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold,#C9A050);margin-bottom:10px}',
     /* Question block */
     '.cdp-surface .cm-question-block{border:1px solid var(--gold-line,#3A3320);border-radius:4px;background:rgba(18,36,64,.5);padding:16px 20px;margin:20px 0}',
     '.cdp-surface .cm-question-label{font-family:Cinzel,Georgia,serif;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--text-faint,#9E9282);margin-bottom:10px;text-align:center}',
-    '.cdp-surface .cm-question{font-family:\'EB Garamond\',Georgia,serif;font-style:italic;font-size:18px;line-height:1.6;color:var(--gold-soft,#E8C878);text-align:center}',
+    '.cdp-surface .cm-question{font-family:\'EB Garamond\',Georgia,serif;font-style:normal;font-size:18px;line-height:1.6;color:var(--gold-soft,#E8C878);text-align:center}',
     /* Closing */
     '.cdp-surface .cm-closing-wrap{margin:24px 0 8px;text-align:center}',
     '.cdp-surface .cm-closing-rule{width:60px;height:1px;background:var(--gold-line,#3A3320);margin:0 auto 16px}',
@@ -321,7 +268,7 @@ function ensureStyle(): void {
     '.cdp-surface .cm-topic-card:hover{background:var(--raised,#122440);border-color:rgba(201,160,80,.35)}',
     '.cdp-surface .cm-topic-card.active{background:var(--raised,#122440);border-color:var(--gold,#C9A050);border-left:2px solid var(--gold,#C9A050)}',
     '.cdp-surface .cm-topic-name{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold,#C9A050);margin-bottom:4px}',
-    '.cdp-surface .cm-topic-note{font-size:12px;font-style:italic;color:var(--text-faint,#9E9282);line-height:1.4}',
+    '.cdp-surface .cm-topic-note{font-size:12px;font-style:normal;color:var(--text-faint,#9E9282);line-height:1.4}',
     '.cdp-surface .cm-topic-card.active .cm-topic-note{color:var(--text-muted,#D4C8AE)}',
     '@media(max-width:520px){.cdp-surface .cm-topic-grid{grid-template-columns:1fr 1fr}}',
     '.cdp-surface .cm-voice-row{display:flex;gap:8px;justify-content:center;margin:16px 0 8px}',
@@ -339,7 +286,7 @@ function ensureStyle(): void {
     '.cdp-surface .cm-addctx-wrap{margin:14px 0 10px;padding:14px 16px;border:1px solid rgba(201,160,80,.12);border-radius:4px;background:rgba(18,36,64,.4)}',
     '.cdp-surface .cm-addctx-label{font-family:Cinzel,Georgia,serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-faint,#9E9282);margin-bottom:8px}',
     '.cdp-surface .cm-addctx-input{width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px solid rgba(201,160,80,.18);outline:none;font-family:"EB Garamond",Georgia,serif;font-size:15px;color:var(--text-light,#F0E6CC);resize:none;padding:6px 0;line-height:1.5}',
-    '.cdp-surface .cm-addctx-input::placeholder{color:var(--text-faint,#9E9282);font-style:italic}',
+    '.cdp-surface .cm-addctx-input::placeholder{color:var(--text-faint,#9E9282);font-style:normal}',
     '.cdp-surface .cm-explore-btn{margin-top:10px;display:inline-block}',
     '.cdp-surface .cm-tapmark{display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px}',
     '.cdp-surface .cm-tapdot{width:12px;height:12px;border-radius:50%;border:1.2px solid var(--text-muted,#D4C8AE);display:inline-block}',
@@ -885,17 +832,6 @@ export function openCompatibility(o: OpenCompatibilityOptions): CompatibilityHan
     const pb = people[Number(b.select.value)];
     if (pa.id === pb.id) { status.textContent = 'Choose two different people to compare.'; return; }
     if (!pa.birthDate || !pb.birthDate) { status.textContent = 'Both people need a birth date saved.'; return; }
-    // A date that is stored but unparseable used to pass this guard and then
-    // silently produce no payload, so the reading composed without it and said
-    // the birth details were missing while the profile screen still showed
-    // them. Name the person instead, so the fix is obvious.
-    const unreadable = [pa, pb].filter((p) => !parseBirthDate(p.birthDate));
-    if (unreadable.length) {
-      status.textContent = unreadable.map((p) => p.name).join(' and ') +
-        (unreadable.length > 1 ? ' have' : ' has') +
-        ' a birth date this cannot read. Open Profiles and set it again from the day, month and year pickers.';
-      return;
-    }
     clear(content);
     shareInserted = false;
     // Zone one renders immediately, so the surface is never blank while the engine composes.

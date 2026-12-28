@@ -120,7 +120,7 @@ html, body { margin:0; background:#031831; }
 
 .cdp-surface .emblem { display:flex; justify-content:center; color:var(--gold); opacity:.7; margin-bottom:6px; cursor:pointer; }
 .cdp-surface .daystrip { position:relative; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:4px; }
-.cdp-surface .daystrip .date { font-family:'EB Garamond', Georgia, serif; font-size:13px; font-style:italic; letter-spacing:0.06em; color:rgba(245,228,196,0.7); }
+.cdp-surface .daystrip .date { font-family:'EB Garamond', Georgia, serif; font-size:13px; font-style:normal; letter-spacing:0.06em; color:rgba(245,228,196,0.7); }
 .cdp-surface .pill { position:relative; display:flex; align-items:center; justify-content:center; gap:5px; border:1px solid rgba(201,160,80,.28); border-radius:12px; background:transparent; cursor:pointer; padding:4px 10px; color:var(--gold); opacity:.8; transition:opacity .2s, transform .2s; margin:6px auto 0; width:fit-content; }
 .cdp-surface .pill:hover, .cdp-surface .pill.open { opacity:1; transform:scale(1.08); }
 .cdp-surface .pillglyph { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; line-height:1; transform-origin:center; animation:cdpBreathe 3.8s ease-in-out infinite; }
@@ -145,7 +145,7 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .coords .crow:last-child { border-bottom:none; }
 .cdp-surface .coords .cl { flex-shrink:0; font-family:Cinzel, Georgia, serif; font-size:9.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-dim); }
 .cdp-surface .coords .cv { font-family:'EB Garamond', Georgia, serif; font-size:14px; color:var(--text-light); text-align:right; line-height:1.35; }
-.cdp-surface .coords .cv.pending { font-family:Georgia, serif; font-style:italic; color:var(--text-dim); }
+.cdp-surface .coords .cv.pending { font-family:Georgia, serif; font-style:normal; color:var(--text-dim); }
 .cdp-surface .coords-top { display:flex; align-items:center; justify-content:space-between; padding:10px 0 8px; border-bottom:1px solid var(--gold-line); margin-bottom:2px; }
 .cdp-surface .coords-title { font-family:Cinzel, Georgia, serif; font-size:9.5px; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); }
 .cdp-surface .coords-pin { background:transparent; border:1px solid var(--gold-line); color:var(--text-muted); font-family:Cinzel, Georgia, serif; font-size:9px; letter-spacing:1px; padding:3px 8px; border-radius:2px; cursor:pointer; }
@@ -232,16 +232,16 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .rdg-person-btn.active { background:rgba(201,160,80,.1); color:var(--gold,#C9A050); border-color:rgba(201,160,80,.28); }
 .cdp-surface .rdg-link.rdg-recent { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
 .cdp-surface .rdg-recent-date { color:var(--gold); font-size:12.5px; }
-.cdp-surface .rdg-recent-line { font-size:12px; font-style:italic; color:var(--text-muted); line-height:1.4; }
+.cdp-surface .rdg-recent-line { font-size:12px; font-style:normal; color:var(--text-muted); line-height:1.4; }
 .cdp-surface .rdg-insight { margin:0 0 10px; padding:10px 12px; border:1px solid rgba(201,160,80,.12); border-left:2px solid var(--teal); border-radius:3px; background:rgba(13,30,51,.6); }
 .cdp-surface .rdg-insight-label { font-family:Cinzel,Georgia,serif; font-size:8.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--teal); margin-bottom:5px; }
-.cdp-surface .rdg-insight-text { font-size:12.5px; font-style:italic; color:var(--text-muted); line-height:1.55; }
-.cdp-surface .rdg-empty-state { font-size:12.5px; font-style:italic; color:var(--text-faint); line-height:1.6; padding:8px 2px; }
+.cdp-surface .rdg-insight-text { font-size:12.5px; font-style:normal; color:var(--text-muted); line-height:1.55; }
+.cdp-surface .rdg-empty-state { font-size:12.5px; font-style:normal; color:var(--text-faint); line-height:1.6; padding:8px 2px; }
 .cdp-surface .rdg-empty-state em { color:var(--text-muted); }
 
 .cdp-surface .home { position:fixed; inset:58px 0 0 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:18px 20px 56px; text-align:center; overflow-y:auto; background-image:radial-gradient(1.5px 1.5px at 15% 12%, rgba(240,230,200,0.32), transparent 62%),radial-gradient(1px 1px at 32% 7%, rgba(240,230,200,0.22), transparent 62%),radial-gradient(1px 1px at 52% 14%, rgba(240,230,200,0.18), transparent 62%),radial-gradient(1.2px 1.2px at 72% 9%, rgba(240,230,200,0.28), transparent 62%),radial-gradient(1px 1px at 88% 16%, rgba(240,230,200,0.20), transparent 62%),radial-gradient(1px 1px at 8% 40%, rgba(240,230,200,0.18), transparent 62%),radial-gradient(1.3px 1.3px at 22% 55%, rgba(240,230,200,0.24), transparent 62%),radial-gradient(1px 1px at 90% 46%, rgba(240,230,200,0.20), transparent 62%),radial-gradient(1px 1px at 12% 78%, rgba(240,230,200,0.18), transparent 62%),radial-gradient(1.4px 1.4px at 40% 88%, rgba(240,230,200,0.26), transparent 62%),radial-gradient(1px 1px at 65% 82%, rgba(240,230,200,0.18), transparent 62%),radial-gradient(1.2px 1.2px at 84% 90%, rgba(240,230,200,0.24), transparent 62%),radial-gradient(1px 1px at 58% 60%, rgba(240,230,200,0.16), transparent 62%),radial-gradient(1px 1px at 78% 68%, rgba(240,230,200,0.16), transparent 62%),radial-gradient(1100px 720px at 50% 20%, rgba(28,50,82,0.50), transparent 72%); background-repeat:no-repeat; background-attachment:fixed; }
-.cdp-surface .naked-eye { font-family:'EB Garamond', Georgia, serif; font-size:21px; font-style:italic; color:var(--text-light); max-width:600px; margin:0 auto 14px; line-height:1.4; }
-.cdp-surface .meet-line { font-family:'EB Garamond', Georgia, serif; font-size:19px; font-style:italic; color:var(--text-dim,#D4C8AE); max-width:640px; margin:10px auto 6px; line-height:1.6; }
+.cdp-surface .naked-eye { font-family:'EB Garamond', Georgia, serif; font-size:21px; font-style:normal; color:var(--text-light); max-width:600px; margin:0 auto 14px; line-height:1.4; }
+.cdp-surface .meet-line { font-family:'EB Garamond', Georgia, serif; font-size:19px; font-style:normal; color:var(--text-dim,#D4C8AE); max-width:640px; margin:10px auto 6px; line-height:1.6; }
 .cdp-surface .reflect { font-size:13px; color:var(--gold-soft, #E8C878); max-width:560px; margin:10px auto 0; min-height:1.2em; opacity:0; transition:opacity .5s ease; }
 .cdp-surface .reflect.show { opacity:1; }
 .cdp-surface .meet-sub { font-size:13px; color:var(--text-muted); margin-bottom:8px; }
@@ -271,12 +271,12 @@ html, body { margin:0; background:#031831; }
 
 .cdp-surface .reply { width:min(90vw, 560px); margin:22px auto 0; text-align:left; border:1px solid var(--gold-line); border-left:2px solid var(--gold); border-radius:3px; background:var(--raised); padding:16px 18px; position:relative; font-family:'EB Garamond', Georgia, serif; }
 .cdp-surface .reply .corner { position:absolute; top:10px; right:12px; font-family:Cinzel, Georgia, serif; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); }
-.cdp-surface .reply .person { font-style:italic; font-size:15px; color:var(--text-muted); margin-bottom:12px; padding-right:64px; }
+.cdp-surface .reply .person { font-style:normal; font-size:15px; color:var(--text-muted); margin-bottom:12px; padding-right:64px; }
 .cdp-surface .reply p { font-family:'EB Garamond', Georgia, serif; font-weight:400; font-size:15px; line-height:1.75; color:var(--text-light); margin-bottom:11px; }
 .cdp-surface .reply p:last-child { margin-bottom:0; }
 .cdp-surface .reply p.keel { color:var(--gold); }
 .cdp-surface .reply .living { font-size:13px; color:var(--text-muted); margin-top:12px; }
-.cdp-surface .reply .busy { font-style:italic; font-size:15px; color:var(--text-muted); }
+.cdp-surface .reply .busy { font-style:normal; font-size:15px; color:var(--text-muted); }
 
 .cdp-surface .edge { position:fixed; top:58px; bottom:0; width:26px; z-index:40; cursor:pointer; }
 .cdp-surface .edge::before { content:''; position:absolute; top:50%; height:96px; width:2px; transform:translateY(-50%); background:linear-gradient(to bottom, transparent, var(--gold), transparent); opacity:.45; transition:opacity .2s, height .2s; }
@@ -335,9 +335,9 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .line:hover { background:var(--raised2); }
 .cdp-surface .line:last-child { margin-bottom:0; }
 .cdp-surface .line.teal { border-left-color:var(--teal); }
-.cdp-surface .line .meta { display:block; font-size:11.5px; font-style:italic; color:var(--text-muted); margin-top:3px; }
+.cdp-surface .line .meta { display:block; font-size:11.5px; font-style:normal; color:var(--text-muted); margin-top:3px; }
 .cdp-surface .soft { font-size:12px; color:var(--text-muted); margin-top:8px; }
-.cdp-surface .soft em { color:var(--text-dim); font-style:italic; }
+.cdp-surface .soft em { color:var(--text-dim); font-style:normal; }
 .cdp-surface .synth-floor.demoted { display:none; }
 .cdp-surface .synth-floor.demoted.open { display:block; }
 .cdp-surface .synth-disclose { display:block; width:100%; text-align:left; background:transparent; border:0; cursor:pointer; font-family:Georgia, serif; font-size:12px; color:var(--text-muted); padding:6px 0 4px 10px; margin-top:6px; transition:color .2s; }
@@ -387,7 +387,7 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .calview { position:fixed; inset:58px 0 0 0; z-index:55; background:var(--bg); overflow-y:auto; padding:20px 18px 56px; display:none; }
 .cdp-surface .calview.open { display:block; }
 .cdp-surface .cv-head { display:flex; align-items:center; justify-content:center; gap:14px; max-width:560px; margin:0 auto 12px; position:relative; }
-.cdp-surface .cv-title { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:20px; letter-spacing:0.04em; color:var(--text-light); min-width:180px; text-align:center; }
+.cdp-surface .cv-title { font-family:'EB Garamond', Georgia, serif; font-style:normal; font-size:20px; letter-spacing:0.04em; color:var(--text-light); min-width:180px; text-align:center; }
 .cdp-surface .cv-nav { background:transparent; border:1px solid var(--gold-line); color:var(--gold); width:34px; height:34px; border-radius:2px; cursor:pointer; font-size:17px; line-height:1; }
 .cdp-surface .cv-nav:hover { border-color:var(--gold); }
 .cdp-surface .cv-close { position:absolute; right:0; top:2px; background:transparent; border:none; color:var(--text-dim); font-size:22px; line-height:1; cursor:pointer; }
@@ -423,21 +423,21 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .cv-moon.black { background:var(--seal-red); }
 .cdp-surface .cv-moon.shiva { background:var(--teal); }
 .cdp-surface .cv-detail { max-width:560px; margin:22px auto 0; border:1px solid var(--gold-line); border-left:2px solid var(--gold); border-radius:3px; background:var(--raised); padding:16px 18px; }
-.cdp-surface .cv-ddate { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:15px; color:var(--text-light); }
+.cdp-surface .cv-ddate { font-family:'EB Garamond', Georgia, serif; font-style:normal; font-size:15px; color:var(--text-light); }
 .cdp-surface .cv-dkin { font-family:Cinzel, Georgia, serif; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-top:5px; }
 .cdp-surface .cv-drows { margin-top:12px; }
 .cdp-surface .cv-drow { display:flex; align-items:baseline; justify-content:space-between; gap:18px; padding:9px 0; border-bottom:1px solid var(--gold-line); }
 .cdp-surface .cv-drow:last-child { border-bottom:none; }
 .cdp-surface .cv-dl { flex-shrink:0; font-family:Cinzel, Georgia, serif; font-size:9.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-dim); }
 .cdp-surface .cv-dv { font-family:'EB Garamond', Georgia, serif; font-size:14px; color:var(--text-light); text-align:right; line-height:1.35; }
-.cdp-surface .cv-dv.pending { font-style:italic; color:var(--text-dim); }
-.cdp-surface .cv-dnote { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:13px; color:var(--text-muted); margin-top:12px; }
+.cdp-surface .cv-dv.pending { font-style:normal; color:var(--text-dim); }
+.cdp-surface .cv-dnote { font-family:'EB Garamond', Georgia, serif; font-style:normal; font-size:13px; color:var(--text-muted); margin-top:12px; }
 @media (max-width:520px){ .cdp-surface .cv-num { font-size:12px; } .cdp-surface .cv-title { font-size:17px; min-width:128px; } .cdp-surface .calview { padding:16px 12px 48px; } }
 .cdp-surface .signin { position:fixed; top:58px; right:0; width:min(22rem, 92vw); max-height:calc(100vh - 58px); overflow-y:auto; background:var(--navy); border-left:1px solid var(--gold-line); box-shadow:0 0 40px rgba(0,0,0,0.45); z-index:78; transform:translateX(100%); transition:transform .24s; padding:20px 18px 28px; }
 .cdp-surface .signin.open { transform:none; }
 .cdp-surface .signin h3 { font-family:Cinzel, Georgia, serif; font-size:12px; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
 .cdp-surface .signin .invite { font-family:'EB Garamond', Georgia, serif; font-size:14px; color:var(--text-muted); line-height:1.5; margin-bottom:6px; }
-.cdp-surface .signin .kicker { font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:12px; color:var(--gold-soft); margin-bottom:16px; }
+.cdp-surface .signin .kicker { font-family:'EB Garamond', Georgia, serif; font-style:normal; font-size:12px; color:var(--gold-soft); margin-bottom:16px; }
 .cdp-surface .signin label { display:block; font-family:Cinzel, Georgia, serif; font-size:9px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-dim); margin:12px 0 5px; }
 .cdp-surface .signin input { width:100%; padding:10px 12px; background:var(--raised); border:1px solid var(--gold-line); color:var(--text-light); font-family:Georgia, serif; font-size:14px; border-radius:2px; outline:none; }
 .cdp-surface .signin input:focus { border-color:var(--gold); }
@@ -446,7 +446,7 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .authbox { display:flex; flex-direction:column; gap:9px; margin-top:14px; padding-top:14px; border-top:1px solid var(--gold-line); }
 .cdp-surface .world { position:fixed; z-index:80; top:50%; left:50%; transform:translate(-50%,-48%); width:min(92vw, 720px); max-height:84vh; overflow-y:auto; background:var(--navy); border:1px solid var(--gold-line); border-radius:4px; box-shadow:0 18px 70px rgba(0,0,0,0.6); padding:26px 28px 28px; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; }
 .cdp-surface .world.open { opacity:1; pointer-events:auto; transform:translate(-50%,-50%); }
-.cdp-surface .world-head { font-size:18px; font-style:italic; font-weight:300; color:var(--text-light); margin-bottom:4px; }
+.cdp-surface .world-head { font-size:18px; font-style:normal; font-weight:300; color:var(--text-light); margin-bottom:4px; }
 .cdp-surface .world-sub { font-size:12px; color:var(--text-dim); margin-bottom:20px; }
 .cdp-surface .world-close { position:absolute; top:16px; right:18px; background:transparent; border:1px solid var(--text-dim); color:var(--text-muted); width:30px; height:30px; border-radius:2px; cursor:pointer; }
 .cdp-surface .world-close:hover { border-color:var(--gold); color:var(--gold); }
@@ -468,10 +468,10 @@ html, body { margin:0; background:#031831; }
 .cdp-surface .menu-icon { width:18px; height:18px; flex:0 0 18px; display:flex; align-items:center; justify-content:center; opacity:.55; }
 .cdp-surface .menu-row:hover .menu-icon { opacity:.9; }
 .cdp-surface .menu-row-text { flex:1; line-height:1.2; }
-.cdp-surface .menu-row-sub { font-size:11.5px; color:var(--text-dim,#D4C8AE); display:block; margin-top:1px; font-family:"EB Garamond",Georgia,serif; font-style:italic; }
+.cdp-surface .menu-row-sub { font-size:11.5px; color:var(--text-dim,#D4C8AE); display:block; margin-top:1px; font-family:"EB Garamond",Georgia,serif; font-style:normal; }
 .cdp-surface .menu-val { font-family:Cinzel,Georgia,serif; font-size:9.5px; letter-spacing:.1em; color:var(--gold,#C9A050); border:1px solid rgba(201,160,80,.28); padding:2px 6px; border-radius:2px; white-space:nowrap; }
 .cdp-surface .menu-divider { height:1px; background:rgba(201,160,80,.09); margin:4px 16px; }
-.cdp-surface .menu-note { font-family:"EB Garamond",Georgia,serif; font-size:13px; font-style:italic; color:var(--text-dim,#D4C8AE); padding:8px 16px; line-height:1.55; border-top:1px solid rgba(201,160,80,.1); margin-top:4px; }
+.cdp-surface .menu-note { font-family:"EB Garamond",Georgia,serif; font-size:13px; font-style:normal; color:var(--text-dim,#D4C8AE); padding:8px 16px; line-height:1.55; border-top:1px solid rgba(201,160,80,.1); margin-top:4px; }
 .cdp-surface .menu-foot { padding:8px 16px 12px; border-top:1px solid rgba(201,160,80,.1); }
 .cdp-surface .menu-foot-line { font-family:Cinzel,Georgia,serif; font-size:8.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--text-faint,#9E9282); text-align:center; margin-top:8px; }
 
@@ -1718,20 +1718,20 @@ export async function mountVessel(options: VesselOptions): Promise<void> {
       '.cdp-surface .cv-best{display:flex;gap:8px;padding:0 14px 10px}',
       '.cdp-surface .cv-best-input{flex:1;background:var(--navy,#0D1E33);border:1px solid var(--gold-line,#3A3320);border-radius:3px;color:var(--text-light,#F0E6CC);font-family:\'EB Garamond\',Georgia,serif;font-size:14px;padding:9px 12px}',
       '.cdp-surface .cv-best-btn{background:var(--gold,#C9A050);color:#1A1208;border:none;border-radius:3px;font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:0 16px;cursor:pointer;white-space:nowrap}',
-      '.cdp-surface .cv-best-status{padding:0 14px 8px;font-family:\'EB Garamond\',Georgia,serif;font-style:italic;font-size:13px;color:var(--text-dim,#D4C8AE)}',
+      '.cdp-surface .cv-best-status{padding:0 14px 8px;font-family:\'EB Garamond\',Georgia,serif;font-style:normal;font-size:13px;color:var(--text-dim,#D4C8AE)}',
       '.cdp-surface .cv-cell{position:relative}',
       '.cdp-surface .cv-cell.bd-top{box-shadow:0 0 0 2px var(--gold,#C9A050) inset;border-radius:6px}',
       '.cdp-surface .cv-cell.bd-worst{opacity:.7}',
       '.cdp-surface .cv-cell.bd-worst::after{content:\'\';position:absolute;bottom:4px;right:4px;width:5px;height:5px;border-radius:50%;background:rgba(200,90,90,.6)}',
       '.cdp-surface .cv-bd-results{padding:6px 14px 28px}',
       '.cdp-surface .cv-bd-head{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold,#C9A050);margin:8px 0 4px}',
-      '.cdp-surface .cv-bd-sub{font-family:\'EB Garamond\',Georgia,serif;font-style:italic;font-size:12px;color:var(--text-dim,#D4C8AE);margin-bottom:12px}',
+      '.cdp-surface .cv-bd-sub{font-family:\'EB Garamond\',Georgia,serif;font-style:normal;font-size:12px;color:var(--text-dim,#D4C8AE);margin-bottom:12px}',
       '.cdp-surface .cv-bd-card{border:1px solid var(--gold-line,#3A3320);border-radius:4px;background:var(--navy,#0D1E33);padding:12px 14px;margin-bottom:10px}',
       '.cdp-surface .cv-bd-rank{font-family:Cinzel,Georgia,serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#C9A050)}',
       '.cdp-surface .cv-bd-date{font-family:\'EB Garamond\',Georgia,serif;font-size:18px;color:var(--text-light,#F0E6CC);margin:2px 0}',
       '.cdp-surface .cv-bd-score{font-size:12px;color:var(--gold-soft,#E8C878);margin-bottom:8px}',
       '.cdp-surface .cv-bd-reason{font-family:Georgia,serif;font-size:13px;line-height:1.6;color:var(--text-light,#F0E6CC);margin-bottom:3px}',
-      '.cdp-surface .cv-bd-caution{font-family:Georgia,serif;font-size:13px;line-height:1.6;color:var(--gold-soft,#E8C878);margin-top:5px;font-style:italic}',
+      '.cdp-surface .cv-bd-caution{font-family:Georgia,serif;font-size:13px;line-height:1.6;color:var(--gold-soft,#E8C878);margin-top:5px;font-style:normal}',
       '.cdp-surface .cv-bd-open{margin-top:9px;background:none;border:1px solid var(--gold-line,#3A3320);color:var(--gold,#C9A050);font-family:\'EB Garamond\',Georgia,serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:2px;cursor:pointer}',
       '.cdp-surface .cv-bd-more{display:block;margin:4px auto 14px;background:none;border:1px dashed var(--gold-line,#3A3320);color:var(--gold,#C9A050);font-family:\'EB Garamond\',Georgia,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:8px 16px;border-radius:2px;cursor:pointer}',
       '.cdp-surface .cv-bd-also{font-family:Cinzel,Georgia,serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint,#9E9282);margin:10px 0 8px}',
